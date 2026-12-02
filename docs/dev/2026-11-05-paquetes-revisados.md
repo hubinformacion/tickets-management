@@ -87,3 +87,7 @@ Fuentes primarias de compatibilidad consultadas con Context7: [ESLint/Next](http
 Quedan los avisos moderados de `esbuild` en el cargador antiguo de Drizzle Kit y de `uuid` en ExcelJS. Las versiones estables de esos paquetes padres siguen resolviendo las versiones afectadas. Next.js 16.4.5 y Zod 4.6.7 no aparecen entre los paquetes afectados por esta auditoría.
 
 ESLint 9 sigue fuera de soporte. `eslint-config-next` 16.4.6 declara ESLint >=9, pero sus dependencias estables `eslint-plugin-import` 2.32.0, `eslint-plugin-jsx-a11y` 6.10.2 y `eslint-plugin-react` 7.37.5 todavía excluyen ESLint 10 en sus rangos de compatibilidad. La migración queda separada de estos parches. [Estado oficial de soporte de ESLint](https://eslint.org/version-support/)
+
+### Actualización compatible para producción
+
+Se actualizaron 18 dependencias directas sin saltos de versión mayor, entre ellas Next.js y su configuración de ESLint a 16.4.6, Better Auth a 1.7.29, Tiptap a 3.35.1 y los tipos de Node a 24.19.4. Se conservan los parches del bloque anterior. La instalación congelada con comprobación estricta de dependencias pares aprobó y la auditoría sigue en dos avisos moderados, sin altos ni críticos.
