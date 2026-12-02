@@ -79,3 +79,11 @@ Auditoría del árbol antes/después: **tres avisos moderados, cero altos/críti
 El uso inspeccionado de ExcelJS es uuid.v4() sin buffer, mientras el aviso exige otras variantes/uso de buffer. El loader esbuild inspeccionado transforma código de herramientas y no se encontró activación del servidor afectado en la aplicación. La llamada minimatch inspeccionada usa patrones de configuración local sin optimizationLevel>=2 exigido por el aviso. Son límites de alcance observados, no una garantía para usos distintos.
 
 Fuentes primarias de compatibilidad consultadas con Context7: [ESLint/Next](https://github.com/vercel/next.js/blob/canary/docs/01-app/03-api-reference/05-config/03-eslint.mdx), [resolvers](https://github.com/react-hook-form/resolvers/blob/v7.0.2/README.md), [migración Lucide](https://github.com/lucide-icons/lucide/blob/main/docs/guide/react/migration.md), [Dotenv](https://github.com/motdotla/dotenv/blob/v18.0.9/README.md), [pnpm install](https://pnpm.io/cli/install). Los peers/engines también se contrastaron en las versiones efectivamente instaladas, no solo en documentación de latest.
+
+## Seguimiento del 2 de diciembre
+
+`pnpm audit` pasó de un aviso crítico y cuatro moderados a dos moderados, sin avisos altos ni críticos. El lockfile actualiza `cross-spawn` 7.0.6 a 7.1.2 y TypeScript ESLint 8.72.1 a 8.74.0, que admite `minimatch` 11.0.10. Los tres avisos corregidos pertenecían al árbol de desarrollo. [Aviso crítico de cross-spawn](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) · [Primer aviso de minimatch](https://github.com/advisories/GHSA-g3hv-75wg-m249) · [Segundo aviso de minimatch](https://github.com/advisories/GHSA-c859-jr93-m5j4)
+
+Quedan los avisos moderados de `esbuild` en el cargador antiguo de Drizzle Kit y de `uuid` en ExcelJS. Las versiones estables de esos paquetes padres siguen resolviendo las versiones afectadas. Next.js 16.4.5 y Zod 4.6.7 no aparecen entre los paquetes afectados por esta auditoría.
+
+ESLint 9 sigue fuera de soporte. `eslint-config-next` 16.4.6 declara ESLint >=9, pero sus dependencias estables `eslint-plugin-import` 2.32.0, `eslint-plugin-jsx-a11y` 6.10.2 y `eslint-plugin-react` 7.37.5 todavía excluyen ESLint 10 en sus rangos de compatibilidad. La migración queda separada de estos parches. [Estado oficial de soporte de ESLint](https://eslint.org/version-support/)
