@@ -3,10 +3,13 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
 
+# pnpm 12 avisa de que esta clave está obsoleta, pero Vercel usa una versión anterior
+# que no admite el reemplazo (overrides con ":optional") y falla al instalar.
+ignoredOptionalDependencies:
+  - "@biomejs/biome"
+  - "fsevents"
+
 overrides:
-  # Dependencias opcionales que el proyecto no usa.
-  "@biomejs/biome:optional": "-"
-  "fsevents:optional": "-"
   "@tailwindcss/typography>postcss-selector-parser": "^6.1.6"
   "drizzle-kit>tsx": "4.23.18"
   # Parches de seguridad que los paquetes padres aún no incorporan.

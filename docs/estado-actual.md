@@ -12,7 +12,6 @@ La aplicación está en [producción](https://requerimientos-hub.vercel.app), co
 - **Archivos grandes:** el formulario de tickets y la lista de tickets de proveedores se dividieron en componentes más pequeños.
 - **Usuarios y ajustes generales:** validación con Zod. Un administrador no puede cambiar su propio rol, y la base de conocimiento solo admite enlaces `http` o `https`.
 - **Limpieza:** se retiraron un gráfico sin uso y los scripts de la puesta en marcha.
-- **pnpm:** la configuración ya es compatible con la versión 13.
 
 Sin migraciones ni cambios de datos. La entrega anterior está en [Revisión general](historial/dev/2026-12-31-revision-general.md).
 
@@ -24,6 +23,7 @@ Sin migraciones ni cambios de datos. La entrega anterior está en [Revisión gen
 | TypeScript 7 | `typescript-eslint` y `eslint-config-next` exigen una versión menor que 6.1. |
 | ESLint 10 | Los complementos `import`, `react` y `jsx-a11y` aún no lo admiten. |
 | FilePond 5 | `react-filepond` y sus complementos exigen una versión menor que 5. |
+| pnpm 13 | Hay que cambiar `ignoredOptionalDependencies` por `overrides` con `:optional`. pnpm 10 y 11 no lo admiten y el despliegue de Vercel falla; esperar a que Vercel use pnpm 12. |
 | Aviso de `unzipper` | Llega con ExcelJS y afecta a la lectura de ZIP. La aplicación solo escribe Excel. |
 
 ## Decisiones vigentes
