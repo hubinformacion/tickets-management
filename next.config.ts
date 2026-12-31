@@ -18,9 +18,6 @@ const nextConfig: NextConfig = {
       fullUrl: true,
     },
   },
-
-  // Optimización de paquetes externos en server components (Next.js 16)
-  serverExternalPackages: ['@node-rs/argon2', 'bcrypt'],
 };
 
 export default nextConfig;
