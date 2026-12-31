@@ -44,17 +44,6 @@ El seed principal solo se admite para una BD nueva, pues repetirlo puede duplica
 
 La validación comprueba el destino de la URL, no el servidor detrás de un túnel local: no apuntar estas variables a túneles o proxies hacia producción. Herramientas externas con credenciales explícitas quedan fuera del control de estos scripts.
 
-## Base de desarrollo separada
-
-`pnpm dev` y `pnpm start` usan la `DATABASE_URL` de `.env.local`. Si apunta a producción, cualquier prueba local modifica datos reales. Para evitarlo, usar una rama de Neon:
-
-1. En la consola de Neon, abrir el proyecto y crear una rama desde la rama de producción, por ejemplo `desarrollo`. La rama es una copia independiente: escribir en ella no cambia producción.
-2. Copiar la cadena de conexión de la rama nueva y ponerla en `DATABASE_URL` de `.env.local`. No cambiar las variables de Vercel.
-3. Dejar vacío `GMAIL_REFRESH_TOKEN` en `.env.local`. Así las pruebas no envían correos a usuarios reales ni acceden a los archivos de Drive de producción; a cambio, no se pueden probar adjuntos.
-4. Para probar adjuntos, usar credenciales de otra cuenta de Google y otra carpeta en `GOOGLE_DRIVE_FOLDER_ID`.
-
-La rama copia también los datos personales, así que requiere el mismo cuidado que producción. Si se elige crearla solo con el esquema, hay que cargar datos de ejemplo aparte.
-
 ## Producción
 
 No usar estos comandos sobre producción. Un merge o despliegue de código no autoriza operar sobre datos.

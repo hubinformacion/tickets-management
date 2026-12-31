@@ -19,7 +19,6 @@ Sin migraciones ni cambios de datos. La entrega anterior está en [Revisión gen
 
 | Tema | Qué falta |
 |---|---|
-| Base de desarrollo | Crear una rama de Neon para no probar contra producción. Ver [los pasos](mantenimiento-bd.md#base-de-desarrollo-separada). |
 | TypeScript 7 | `typescript-eslint` y `eslint-config-next` exigen una versión menor que 6.1. |
 | ESLint 10 | Los complementos `import`, `react` y `jsx-a11y` aún no lo admiten. |
 | FilePond 5 | `react-filepond` y sus complementos exigen una versión menor que 5. |
@@ -30,5 +29,6 @@ Sin migraciones ni cambios de datos. La entrega anterior está en [Revisión gen
 
 - Sin tests automáticos ni CI: se verifica en local con tipos, ESLint y build.
 - Sin despliegues de Preview.
+- Sin base de desarrollo separada: se trabaja directamente con la de producción (decisión del usuario).
 - Adjuntos sin límite de cantidad, con un máximo de 4 MB por archivo.
 - El registro de cuentas se limita con la pantalla de consentimiento interna de Google; `ALLOWED_EMAIL_DOMAINS` queda vacío.
