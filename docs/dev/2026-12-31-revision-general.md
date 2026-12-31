@@ -24,9 +24,12 @@ Actualizadas a la última versión compatible, incluido Next.js 16.5.3 y Googlea
 | `typescript` | 6.0.3 | `typescript-eslint` y `eslint-config-next` exigen <6.1 |
 | `eslint` | 9.39.5 | Los complementos `import`, `react` y `jsx-a11y` no admiten ESLint 10 |
 | `filepond` | 4.32.12 | `react-filepond` y sus complementos exigen <5 |
-| `@types/node` | 24.19.4 | Corresponde a Node.js 24, el entorno documentado |
 
 Aviso restante: `unzipper` (alto), dependencia de ExcelJS. Afecta a la extracción de ZIP y la aplicación solo escribe Excel. Forzar 0.12.5 rompe el build porque requiere `@aws-sdk/client-s3`.
+
+## Node.js 26 LTS
+
+`engines.node` fija `26.x` en `package.json`, con prioridad sobre la configuración del proyecto en Vercel, y `@types/node` sube a 26.6.12. En Vercel, el `fetch` de Node 26 negocia HTTP/2 y deja `statusText` vacío; el código propio no usa ninguno de los dos. Si un servicio externo fallara por ese motivo, Vercel permite volver a HTTP/1.1 con `VERCEL_FETCH_DISABLE_H2=1`.
 
 ## Verificación
 

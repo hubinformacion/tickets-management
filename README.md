@@ -64,7 +64,7 @@ Los diagramas documentan la arquitectura y los flujos de interacción del sistem
 ## 🚀 Inicio Rápido
 
 ### Requisitos Previos
-- Node.js 24 (entorno de mantenimiento verificado)
+- Node.js 26 LTS (fijado en `engines` de `package.json`, también para Vercel)
 - pnpm 12 (entorno de mantenimiento verificado)
 - Base de datos PostgreSQL (local o Neon)
 - Credenciales en Google Cloud Console (OAuth 2.0 y Gmail API activada)
