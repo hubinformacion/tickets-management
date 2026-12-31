@@ -1,6 +1,6 @@
 # Revisión general, correcciones y dependencias
 
-Preparado en la rama local `fix/correcciones-revision`; pendiente de aprobación para integrarse en `main`. Sin migraciones ni cambios de datos.
+Integración en `main` y publicación autorizadas por el usuario el 31 de diciembre de 2026. Sin migraciones ni cambios de datos.
 
 ## Correcciones
 
@@ -13,7 +13,7 @@ Preparado en la rama local `fix/correcciones-revision`; pendiente de aprobación
 ## Seguridad
 
 - El HTML de los correos se limpia con `sanitize-html` y conserva el formato del editor. El contenido guardado no cambia.
-- `ALLOWED_EMAIL_DOMAINS` (opcional) limita el registro de cuentas nuevas. Vacío conserva el comportamiento anterior. No afecta a cuentas existentes, que se gestionan desactivándolas.
+- `ALLOWED_EMAIL_DOMAINS` (opcional) limita el registro de cuentas nuevas. Vacío conserva el comportamiento anterior. No afecta a cuentas existentes, que se gestionan desactivándolas. El usuario confirmó que la pantalla de consentimiento de Google es interna, por lo que no hace falta definirla.
 
 ## Dependencias
 
@@ -36,5 +36,4 @@ No se probaron el acceso con Google, Gmail ni Drive reales. PostgreSQL se emuló
 
 ## Pendiente
 
-- Definir `ALLOWED_EMAIL_DOMAINS` o confirmar que la pantalla de consentimiento de Google es interna.
 - Unificar las pantallas de categorías y subcategorías de administrador y agente.
