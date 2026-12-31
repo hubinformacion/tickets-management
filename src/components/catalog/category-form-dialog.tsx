@@ -13,7 +13,7 @@ interface AttentionArea {
   name: string;
 }
 
-interface CategoryFormData {
+export interface CategoryFormData {
   name: string;
   description: string;
   isActive: boolean;
@@ -23,10 +23,10 @@ interface CategoryFormData {
 interface CategoryFormDialogProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  editingCategory: { id: number; name: string; description: string | null; isActive: boolean; attentionAreaId?: number | null } | null;
+  isEditing: boolean;
   formData: CategoryFormData;
   onFormDataChange: (data: CategoryFormData) => void;
-  attentionAreas: AttentionArea[];
+  attentionAreas?: AttentionArea[];
   onSubmit: () => void;
   isPending: boolean;
 }
@@ -34,7 +34,7 @@ interface CategoryFormDialogProps {
 export function CategoryFormDialog({
   isOpen,
   onOpenChange,
-  editingCategory,
+  isEditing,
   formData,
   onFormDataChange,
   attentionAreas,
@@ -46,10 +46,10 @@ export function CategoryFormDialog({
       <DialogContent className="sm:max-w-[525px]">
         <DialogHeader>
           <DialogTitle>
-            {editingCategory ? "Editar categoría" : "Nueva categoría"}
+            {isEditing ? "Editar categoría" : "Nueva categoría"}
           </DialogTitle>
           <DialogDescription>
-            {editingCategory
+            {isEditing
               ? "Modifica los datos de la categoría"
               : "Crea una nueva categoría para los tickets"}
           </DialogDescription>
@@ -61,37 +61,39 @@ export function CategoryFormDialog({
               id="name"
               value={formData.name}
               onChange={(e) => onFormDataChange({ ...formData, name: e.target.value })}
-              placeholder="Ej: Soporte Técnico"
+              placeholder="Ej: Soporte técnico"
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="attentionArea">Área de Atención</Label>
-            <Select
-              value={formData.attentionAreaId?.toString() || "none"}
-              onValueChange={(value) =>
-                onFormDataChange({
-                  ...formData,
-                  attentionAreaId: value === "none" ? undefined : Number(value),
-                })
-              }
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Seleccionar área..." />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">Sin área específica</SelectItem>
-                {attentionAreas.map((area) => (
-                  <SelectItem key={area.id} value={area.id.toString()}>
-                    {area.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <p className="text-[0.8rem] text-muted-foreground">
-              Los tickets de esta categoría se asignarán a esta área.
-            </p>
-          </div>
+          {attentionAreas ? (
+            <div className="space-y-2">
+              <Label htmlFor="attentionArea">Área de atención</Label>
+              <Select
+                value={formData.attentionAreaId?.toString() || "none"}
+                onValueChange={(value) =>
+                  onFormDataChange({
+                    ...formData,
+                    attentionAreaId: value === "none" ? undefined : Number(value),
+                  })
+                }
+              >
+                <SelectTrigger id="attentionArea">
+                  <SelectValue placeholder="Seleccionar área..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Sin área específica</SelectItem>
+                  {attentionAreas.map((area) => (
+                    <SelectItem key={area.id} value={area.id.toString()}>
+                      {area.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-[0.8rem] text-muted-foreground">
+                Los tickets de esta categoría se asignarán a esta área.
+              </p>
+            </div>
+          ) : null}
 
           <div className="space-y-2">
             <Label htmlFor="description">Descripción</Label>
@@ -120,7 +122,7 @@ export function CategoryFormDialog({
             Cancelar
           </Button>
           <Button onClick={onSubmit} disabled={isPending}>
-            {editingCategory ? "Actualizar" : "Crear"}
+            {isEditing ? "Actualizar" : "Crear"}
           </Button>
         </DialogFooter>
       </DialogContent>

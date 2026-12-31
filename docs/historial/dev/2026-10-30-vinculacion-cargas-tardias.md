@@ -20,7 +20,7 @@ La respuesta de upload sigue siendo el ID de texto plano. Después del éxito, a
 
 ## Migración y validación
 
-Se aplicó exclusivamente [2026-10-30-upload-batches.sql](../migrations/2026-10-30-upload-batches.sql), SHA-256 `1be7174f2992a666ccffd79d61ee0ee39fbbba40ebbd2ad76c135c6aa5a96028`, bajo la autorización aditiva vigente. Se comprobaron destino Neon y SSL, con timeouts de conexión/consulta y locales de DDL.
+Se aplicó exclusivamente [2026-10-30-upload-batches.sql](../../migrations/2026-10-30-upload-batches.sql), SHA-256 `1be7174f2992a666ccffd79d61ee0ee39fbbba40ebbd2ad76c135c6aa5a96028`, bajo la autorización aditiva vigente. Se comprobaron destino Neon y SSL, con timeouts de conexión/consulta y locales de DDL.
 
 Resultado: seis columnas, cinco restricciones propias (PK y cuatro CHECK), un índice y cero filas. Destino, fecha de vinculación y error son nullable. Sin FKs con cascada, ALTER, borrados, seeds, backfills ni cambios históricos. El código anterior no usa la tabla nueva.
 

@@ -3,11 +3,10 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
 
-ignoredOptionalDependencies:
-  - "@biomejs/biome"
-  - "fsevents"
-
 overrides:
+  # Dependencias opcionales que el proyecto no usa.
+  "@biomejs/biome:optional": "-"
+  "fsevents:optional": "-"
   "@tailwindcss/typography>postcss-selector-parser": "^6.1.6"
   "drizzle-kit>tsx": "4.23.18"
   # Parches de seguridad que los paquetes padres aún no incorporan.

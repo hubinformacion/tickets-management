@@ -1,6 +1,6 @@
 # Estado de la estabilización
 
-> **Estado actual (31 de diciembre de 2026):** ver [Revisión general, correcciones y dependencias](2026-12-31-revision-general.md). Lo que sigue es el registro histórico de los bloques anteriores.
+> **Documento archivado.** El resumen vigente está en [Estado actual](../../estado-actual.md). Lo que sigue es el registro histórico de los bloques de octubre y noviembre de 2026.
 
 ## Integrado y desplegado
 

@@ -1,32 +1,33 @@
 "use server";
 
-import { db } from "@/db";
-import { users } from "@/db/schema";
-import { requireAdmin } from "@/lib/auth/helpers";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { db } from "@/db";
+import { attentionAreas, users } from "@/db/schema";
+import { requireAdmin } from "@/lib/auth/helpers";
+import { toggleUserActiveSchema, updateUserRoleSchema } from "@/lib/validation/schemas";
 
 export async function updateUserRole(userId: string, newRole: string, attentionAreaId?: number | null) {
-  await requireAdmin();
+  const session = await requireAdmin();
+  const parsed = updateUserRoleSchema.safeParse({ userId, role: newRole, attentionAreaId });
+  if (!parsed.success) {
+    return { error: newRole === "agent" && !attentionAreaId ? "Se requiere un área de atención para el agente" : "Datos inválidos" };
+  }
+  const command = parsed.data;
+  // La interfaz ya lo impide; evita quedarse sin acceso administrativo por una llamada directa.
+  if (command.userId === session.user.id) return { error: "No puedes cambiar tu propio rol" };
 
   try {
-    // Validate role
-    if (!["user", "admin", "agent"].includes(newRole)) {
-      return { error: "Rol inválido" };
+    const areaId = command.role === "agent" ? command.attentionAreaId : null;
+    if (areaId !== null) {
+      const area = await db.query.attentionAreas.findFirst({ where: eq(attentionAreas.id, areaId), columns: { id: true } });
+      if (!area) return { error: "Área de atención no encontrada" };
     }
 
-    // Validate attentionAreaId if role is agent
-    if (newRole === "agent" && !attentionAreaId) {
-      return { error: "Se requiere un área de atención para el agente" };
-    }
-
-    await db.update(users)
-      .set({
-        role: newRole as "user" | "admin" | "agent",
-        attentionAreaId: newRole === "agent" ? attentionAreaId : null,
-        updatedAt: new Date(),
-      })
-      .where(eq(users.id, userId));
+    const updated = await db.update(users)
+      .set({ role: command.role, attentionAreaId: areaId, updatedAt: new Date() })
+      .where(eq(users.id, command.userId)).returning({ id: users.id });
+    if (updated.length === 0) return { error: "Usuario no encontrado" };
 
     revalidatePath("/dashboard/usuarios");
     return { success: true };
@@ -36,36 +37,25 @@ export async function updateUserRole(userId: string, newRole: string, attentionA
   }
 }
 
-/**
- * Toggle user active status (activate/deactivate)
- */
+/** Activa o desactiva una cuenta sin eliminar sus datos. */
 export async function toggleUserActive(userId: string, isActive: boolean) {
   const session = await requireAdmin();
+  const parsed = toggleUserActiveSchema.safeParse({ userId, isActive });
+  if (!parsed.success) return { error: "Datos inválidos" };
+  const command = parsed.data;
+  if (command.userId === session.user.id && !command.isActive) {
+    return { error: "No puedes desactivar tu propia cuenta" };
+  }
 
   try {
-    // Prevent self-deactivation
-    if (userId === session.user.id && !isActive) {
-      return { error: "No puedes desactivar tu propia cuenta" };
-    }
-
-    const updateData: Record<string, unknown> = {
-      isActive,
-      updatedAt: new Date(),
-    };
-
-    if (!isActive) {
-      // Deactivating user
-      updateData.deactivatedAt = new Date();
-      updateData.deactivatedBy = session.user.id;
-    } else {
-      // Reactivating user
-      updateData.deactivatedAt = null;
-      updateData.deactivatedBy = null;
-    }
-
-    await db.update(users)
-      .set(updateData)
-      .where(eq(users.id, userId));
+    const now = new Date();
+    const updated = await db.update(users).set({
+      isActive: command.isActive,
+      deactivatedAt: command.isActive ? null : now,
+      deactivatedBy: command.isActive ? null : session.user.id,
+      updatedAt: now,
+    }).where(eq(users.id, command.userId)).returning({ id: users.id });
+    if (updated.length === 0) return { error: "Usuario no encontrado" };
 
     revalidatePath("/dashboard/usuarios");
     return { success: true };

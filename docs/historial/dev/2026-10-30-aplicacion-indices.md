@@ -6,7 +6,7 @@ Después de revisar costes y alternativas, el usuario autorizó expresamente opt
 
 Se verificó el destino esperado, la identidad de la base y el catálogo antes de operar. La operación utilizó una sesión directa de la misma base (mismo destino lógico y credenciales, sin cambiar variables de entorno), para mantener los timeouts de sesión fuera del pooler. Se configuraron lock_timeout=5s y statement_timeout=120s. No había construcciones concurrentes activas en las tres tablas y todos sus índices previos eran válidos/listos.
 
-Cada CREATE INDEX CONCURRENTLY se ejecutó por separado, sin BEGIN/COMMIT alrededor del DDL. Antes de aplicar se comprobó que el SQL operativo coincidía con la [migración manual](../migrations/2026-10-30-aplicar-indices-consultas.sql), SHA-256 `6ee44040f07f02231577a43161755d2beff9b416e3800bf4caa196259d2c2da3`. La build y el despliegue no ejecutan esa migración.
+Cada CREATE INDEX CONCURRENTLY se ejecutó por separado, sin BEGIN/COMMIT alrededor del DDL. Antes de aplicar se comprobó que el SQL operativo coincidía con la [migración manual](../../migrations/2026-10-30-aplicar-indices-consultas.sql), SHA-256 `6ee44040f07f02231577a43161755d2beff9b416e3800bf4caa196259d2c2da3`. La build y el despliegue no ejecutan esa migración.
 
 | Índice | Definición de claves | Tamaño observado |
 |---|---|---:|

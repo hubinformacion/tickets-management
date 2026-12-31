@@ -32,7 +32,7 @@ El código de aplicación se ejecutó sin red ni variables reales, con fuentes/d
 
 ## Revisión de índices y límites
 
-En paralelo se revisaron metadatos y diez planes adicionales, sin filas de negocio o cambios en BD. Se documentan tres candidatos y sus costes/limitaciones; la [propuesta SQL](../migrations/2026-10-30-indices-consultas.sql) original sigue comentada como registro histórico. La aplicación posterior autorizada usa una migración manual independiente. Los PK/UNIQUE existentes de encuestas no se duplican. Con el volumen estimado pequeño, no hay urgencia o mejora de latencia demostradas que justifiquen aplicar índices en este despliegue.
+En paralelo se revisaron metadatos y diez planes adicionales, sin filas de negocio o cambios en BD. Se documentan tres candidatos y sus costes/limitaciones; la [propuesta SQL](../../migrations/2026-10-30-indices-consultas.sql) original sigue comentada como registro histórico. La aplicación posterior autorizada usa una migración manual independiente. Los PK/UNIQUE existentes de encuestas no se duplican. Con el volumen estimado pequeño, no hay urgencia o mejora de latencia demostradas que justifiquen aplicar índices en este despliegue.
 
 El snapshot pertenece a cada solicitud; nuevas altas o cambios de estado entre solicitudes pueden desplazar páginas OFFSET. El selector vinculado aún carga todos los tickets del área y la exportación completa mantiene su coste anterior. Las opciones/conteos requieren recorrer el alcance filtrado aunque solo se devuelvan 25 detalles. No se afirma una mejora de latencia con volumen real.
 

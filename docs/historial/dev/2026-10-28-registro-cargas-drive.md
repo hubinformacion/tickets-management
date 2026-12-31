@@ -12,7 +12,7 @@ Se conserva el intento ante incertidumbre; no se borra automáticamente el archi
 
 ## Esquema aditivo autorizado
 
-Se aplicó [upload-attempts.sql](../migrations/2026-10-28-upload-attempts.sql), SHA-256 `aa266daf6ea090be700962e136eea207a2e09c538c880f950a4867efcbb7f3dc`, con autorización vigente del usuario y snapshot confirmado. Solo creó `upload_attempt` y sus índices/constraints propios: 17 columnas, 5 índices, 10 constraints y 0 filas al comprobarla.
+Se aplicó [upload-attempts.sql](../../migrations/2026-10-28-upload-attempts.sql), SHA-256 `aa266daf6ea090be700962e136eea207a2e09c538c880f950a4867efcbb7f3dc`, con autorización vigente del usuario y snapshot confirmado. Solo creó `upload_attempt` y sus índices/constraints propios: 17 columnas, 5 índices, 10 constraints y 0 filas al comprobarla.
 
 La conexión exigió destino Neon configurado y TLS `verify-full`. La migración se ejecutó en transacción con lock timeout de 3 segundos y statement timeout de 30 segundos. No contiene cambios a tablas existentes, backfills, cascadas ni operaciones destructivas. No se ejecutó reset, drop, seed, setup o db:push. No se probó restauración del snapshot de forma independiente.
 

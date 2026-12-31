@@ -25,7 +25,6 @@ export default async function NuevoTicketPage() {
     categories,
     attentionAreas,
     disabledMessage,
-    priorityConfigs,
   ] = await Promise.all([
     db.select({
       id: users.id,
@@ -37,7 +36,6 @@ export default async function NuevoTicketPage() {
     getActiveCategories(),
     getActiveAttentionAreas(),
     getAppSetting("ticket_disabled_message"),
-    db.query.priorityConfig.findMany(),
   ]);
 
   const allowNewTickets = allowNewTicketsSetting !== "false";
@@ -49,7 +47,6 @@ export default async function NuevoTicketPage() {
       categories={categories}
       attentionAreas={attentionAreas}
       disabledMessage={disabledMessage}
-      priorityConfigs={priorityConfigs}
     />
   );
 }

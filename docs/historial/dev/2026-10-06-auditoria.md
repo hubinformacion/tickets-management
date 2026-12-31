@@ -13,7 +13,7 @@ Este informe audita el código de `90676d9` y los paquetes del lockfile local. E
 | Comprobación | Resultado |
 |---|---|
 | Git al comenzar | `main`, commit `90676d9`, coincidente con la referencia local `origin/main`; sin `fetch` remoto |
-| Cambios previos del usuario | Eliminación preparada de `docs/plans/2026-06-10-dashboard-analytics-design.md`; `docs/dev/` sin seguimiento. Conservados |
+| Cambios previos del usuario | Eliminación preparada de `docs/historial/plans/2026-06-10-dashboard-analytics-design.md`; `docs/historial/dev/` sin seguimiento. Conservados |
 | Rama de esta auditoría | `chore/auditoria-2026-10-06`; sin merge ni publicación |
 | Fuente | 236 archivos TypeScript/TSX; 66 funciones exportadas en acciones |
 | Autenticación de acciones | Las 66 contienen una llamada directa a `requireAuth`, `requireAgent` o `requireAdmin`; esto no demuestra autorización sobre el recurso |
@@ -107,7 +107,7 @@ Evidencia resumida y sin credenciales: [evidencias/2026-10-06.json](evidencias/2
 
 | ID / prioridad | Evidencia y efecto | Corrección y aceptación |
 |---|---|---|
-| O01 / P1 | Sandbox no listo según usuario; `docs/dev/01…03` se contradicen sobre credenciales reales/neutras, crons y correos. Código no impone aislamiento de Gmail/Drive/cron | BD aislada, carpeta de Drive de prueba y correo desactivado/controlado; ningún reset hasta identificar destino. Accesos y configuración efectiva pendientes. V00 |
+| O01 / P1 | Sandbox no listo según usuario; `docs/historial/dev/01…03` se contradicen sobre credenciales reales/neutras, crons y correos. Código no impone aislamiento de Gmail/Drive/cron | BD aislada, carpeta de Drive de prueba y correo desactivado/controlado; ningún reset hasta identificar destino. Accesos y configuración efectiva pendientes. V00 |
 | O02 / P2 | `upload/route.ts:50,53,115,121`, `delete-attachment.ts:37` y `deepDeleteTicketAction`: operaciones de Drive y BD no tienen recuperación coordinada. Si falla BD tras upload queda archivo suelto; si falla Drive tras delete se pierde la referencia; deep-delete borra Drive antes de transacción | Compensación de upload y borrado pendiente/reintentable conservando fileId; limpieza de huérfanos con plazo y autorización. Google Drive efectivo pendiente, no presumir archivos públicos. V03 y V10 |
 | O03 / P1 | `lib/utils/rate-limit.ts`: Map por proceso y clave sin namespace automático; creación, prioridad y proveedor pueden compartir userId. Algoritmo es ventana fija aunque el comentario diga sliding window | Almacén compartido y claves por usuario/operación; mantener API del limiter mediante adaptación async. No usarlo como sustituto de autorización. V10 |
 | O04 / P1 | `package.json:10` usa `next lint`; ESLint falla; build necesita más heap en esta máquina. Sin `.github/` ni migraciones versionadas en `drizzle/`. No hay evidencia de alertas/restauración real | `eslint .`, corregir cuatro errores sin desactivar reglas globales; CI de tipos/lint/build con recursos adecuados; migraciones revisables, logging de fallos y ejercicio de restauración. V14–V15 |

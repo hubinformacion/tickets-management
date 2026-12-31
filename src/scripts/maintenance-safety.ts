@@ -6,11 +6,8 @@ const OPERATIONS = {
   seed: "Insertar catálogos en una BD local nueva; el seed no es repetible.",
   "seed-fed": "Insertar categorías FED ausentes en una BD local.",
   setup: "Sincronizar el esquema y cargar catálogos en una BD local nueva.",
-  backfill: "Insertar historial inferido en una BD local; requiere revisión de duplicados.",
-  "migrate-data": "Importar datos entre dos BD locales; conserva transformaciones históricas del script.",
   drop: "Retirado: no se permite eliminar el esquema desde este proyecto.",
   reset: "Retirado: no se permite borrar y recrear la BD desde este proyecto.",
-  "clean-fed": "Retirado: no se permite borrar tickets ni su historial por área.",
 } as const;
 
 export type MaintenanceOperation = keyof typeof OPERATIONS;
@@ -62,7 +59,7 @@ export function getMaintenancePlan(
     throw new MaintenanceError("Operación bloqueada. Use --dry-run sin conexión; la ejecución local exige --execute --confirm <operación>@<host>:<puerto>/<bd>.");
   }
 
-  if (["drop", "reset", "clean-fed"].includes(operation)) {
+  if (operation === "drop" || operation === "reset") {
     throw new MaintenanceError(OPERATIONS[operation]);
   }
 
@@ -73,13 +70,6 @@ export function getMaintenancePlan(
   const target = getLocalDatabaseTarget(env.MAINTENANCE_DATABASE_URL);
   if (args[2] !== `${operation}@${target.label}`) {
     throw new MaintenanceError("La confirmación no coincide con la operación y el destino local.");
-  }
-
-  if (operation === "migrate-data") {
-    const source = getLocalDatabaseTarget(env.MAINTENANCE_SOURCE_DATABASE_URL);
-    if (source.label === target.label) {
-      throw new MaintenanceError("Origen y destino deben ser BD locales distintas.");
-    }
   }
 
   return { dryRun: false, target };
@@ -99,9 +89,6 @@ export async function runMaintenance(
 
     // Fija el destino antes de importar módulos que creen conexiones.
     process.env.DATABASE_URL = plan.target.connectionString;
-    if (operation === "migrate-data") {
-      process.env.OLD_DATABASE_URL = process.env.MAINTENANCE_SOURCE_DATABASE_URL;
-    }
     console.log(`Mantenimiento local: ${operation}@${plan.target.label}`);
     await task(plan.target);
     process.exit(0);

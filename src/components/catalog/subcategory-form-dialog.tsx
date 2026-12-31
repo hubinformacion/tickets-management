@@ -13,7 +13,7 @@ interface Category {
   name: string;
 }
 
-interface SubcategoryFormData {
+export interface SubcategoryFormData {
   categoryId: string;
   name: string;
   description: string;
@@ -23,7 +23,7 @@ interface SubcategoryFormData {
 interface SubcategoryFormDialogProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  editingSubcategory: { id: number; categoryId: number; name: string; description: string | null; isActive: boolean } | null;
+  isEditing: boolean;
   formData: SubcategoryFormData;
   onFormDataChange: (data: SubcategoryFormData) => void;
   categories: Category[];
@@ -34,7 +34,7 @@ interface SubcategoryFormDialogProps {
 export function SubcategoryFormDialog({
   isOpen,
   onOpenChange,
-  editingSubcategory,
+  isEditing,
   formData,
   onFormDataChange,
   categories,
@@ -46,10 +46,10 @@ export function SubcategoryFormDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {editingSubcategory ? "Editar subcategoría" : "Nueva subcategoría"}
+            {isEditing ? "Editar subcategoría" : "Nueva subcategoría"}
           </DialogTitle>
           <DialogDescription>
-            {editingSubcategory
+            {isEditing
               ? "Modifica los datos de la subcategoría"
               : "Crea una nueva subcategoría de tickets"}
           </DialogDescription>
@@ -98,7 +98,7 @@ export function SubcategoryFormDialog({
               checked={formData.isActive}
               onCheckedChange={(checked) => onFormDataChange({ ...formData, isActive: checked })}
             />
-            <Label htmlFor="isActive">Activo</Label>
+            <Label htmlFor="isActive" className="cursor-pointer">Subcategoría activa</Label>
           </div>
         </div>
         <DialogFooter>
@@ -106,7 +106,7 @@ export function SubcategoryFormDialog({
             Cancelar
           </Button>
           <Button onClick={onSubmit} disabled={isPending}>
-            {editingSubcategory ? "Actualizar" : "Crear"}
+            {isEditing ? "Actualizar" : "Crear"}
           </Button>
         </DialogFooter>
       </DialogContent>

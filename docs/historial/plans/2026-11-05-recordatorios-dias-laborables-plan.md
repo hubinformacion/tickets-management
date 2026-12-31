@@ -11,4 +11,4 @@
 - [x] Ajustar vercel.json y texto del correo de validación. No reescribir fechas/cierres/envíos históricos, no resetear el corte de activación, no migrar tablas o crear servicios.
 - [x] Comprobación local acotada de cálculo, guardas y SQL con valores ficticios; tipos, ESLint y build sin secretos. No ejecutar los crons reales ni enviar correos de prueba. Revisión final, documentación y commit local en rama independiente, pendiente de aprobación de merge/despliegue.
 
-Las validaciones reales de aceptación anteriores se omiten por decisión del usuario y se atenderán reportes de incidencias. Las comprobaciones técnicas locales obligatorias del repositorio se conservan. Decisiones/resultado se registran en docs/dev/2026-11-05-recordatorios-dias-laborables.md.
+Las validaciones reales de aceptación anteriores se omiten por decisión del usuario y se atenderán reportes de incidencias. Las comprobaciones técnicas locales obligatorias del repositorio se conservan. Decisiones/resultado se registran en docs/historial/dev/2026-11-05-recordatorios-dias-laborables.md.

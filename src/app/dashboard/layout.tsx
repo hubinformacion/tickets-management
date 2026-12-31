@@ -18,7 +18,7 @@ import { ModeToggle } from "@/components/shared/mode-toggle";
 import { SidebarUserInfo } from "@/components/dashboard/sidebar-user-info";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils/cn";
-import { getAppSettingAction } from "@/actions/admin/settings";
+import { getKnowledgeBaseUrlAction } from "@/actions/admin/settings";
 
 const DEFAULT_KNOWLEDGE_BASE_URL = "https://docs.google.com/spreadsheets/d/140VQoMEDkztJ1vmJ68ULwKlQ1y1BdQixU5w7AGZ5QZ4/";
 
@@ -68,7 +68,7 @@ export default function DashboardLayout({
   }, []);
 
   useEffect(() => {
-    getAppSettingAction("knowledge_base_url").then((url) => {
+    getKnowledgeBaseUrlAction().then((url) => {
       if (url) setKnowledgeBaseUrl(url);
     });
   }, []);

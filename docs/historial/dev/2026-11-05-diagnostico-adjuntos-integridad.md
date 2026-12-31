@@ -31,7 +31,7 @@ Validan estados/prioridades permitidos y calificaciones entre 1 y 5; conservan l
 
 Cada `ADD CHECK … NOT VALID` se confirmó por separado antes de `VALIDATE CONSTRAINT`, con `lock_timeout = 2s` y `statement_timeout = 15s`. `NOT VALID` evita el escaneo inicial, pero sí controla las escrituras siguientes. La comprobación previa encontró cero incompatibilidades. La validación posterior confirmó las cinco restricciones, las 15 nulabilidades y los mismos agregados: 407 tickets, 1.146 cambios de estado, 58 tickets de proveedores, 238 encuestas de usuario y 14 de proveedor. Se conservaron 407 estados anteriores nulos de creación y dos prioridades nulas de proveedor.
 
-**Cero filas reescritas y cero objetos eliminados.** Esta operación autorizada no ejecutó backfills, cambios históricos ni borrados. El [SQL de referencia](../migrations/2026-11-05-domain-checks.sql) permanece completamente comentado para no repetirla accidentalmente. Las declaraciones Drizzle reflejan el catálogo efectivo; no hay una migración automática al arrancar o desplegar la aplicación.
+**Cero filas reescritas y cero objetos eliminados.** Esta operación autorizada no ejecutó backfills, cambios históricos ni borrados. El [SQL de referencia](../../migrations/2026-11-05-domain-checks.sql) permanece completamente comentado para no repetirla accidentalmente. Las declaraciones Drizzle reflejan el catálogo efectivo; no hay una migración automática al arrancar o desplegar la aplicación.
 
 ## Código de diagnóstico
 

@@ -2,7 +2,7 @@
 
 ## Estado y alcance
 
-Revisión realizada en paralelo con la paginación de proveedores, por petición expresa del usuario. Se inspeccionaron catálogo, restricciones, tamaños/estadísticas estimados y diez planes de consulta. **No se crearon, reconstruyeron ni eliminaron índices; no se ejecutaron migraciones, ANALYZE o escrituras.** La [propuesta SQL](../migrations/2026-10-30-indices-consultas.sql) conserva las sentencias comentadas y no forma parte del despliegue automático.
+Revisión realizada en paralelo con la paginación de proveedores, por petición expresa del usuario. Se inspeccionaron catálogo, restricciones, tamaños/estadísticas estimados y diez planes de consulta. **No se crearon, reconstruyeron ni eliminaron índices; no se ejecutaron migraciones, ANALYZE o escrituras.** La [propuesta SQL](../../migrations/2026-10-30-indices-consultas.sql) conserva las sentencias comentadas y no forma parte del despliegue automático.
 
 La conexión verificó primero el destino de producción esperado y utilizó BEGIN READ ONLY, statement_timeout de ocho segundos y EXPLAIN (FORMAT JSON) sin ANALYZE. Se consultaron metadatos de pg_class, pg_indexes, pg_index, pg_constraint y estadísticas acumuladas; no se seleccionaron filas de tickets, encuestas o usuarios. No se solicitaron bloqueos de filas. El material temporal de inspección se retiró al terminar.
 

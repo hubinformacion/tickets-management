@@ -29,7 +29,7 @@ Ante un fallo de almacenamiento no se permite continuar mediante un contador loc
 
 ## Migración aplicada
 
-Se aplicó exclusivamente [2026-10-30-rate-limit-counters.sql](../migrations/2026-10-30-rate-limit-counters.sql), SHA-256 `b8e66ae39aa46aaf9ac25d7fa4e8e7b28a0ee21060cd1a34403c119c9f6158ef`. La operación confirmó explícitamente el destino autorizado de Neon y su SSL antes de conectarse, con timeout de conexión/consulta y timeouts locales de DDL. Se verificaron esquema, columnas y restricciones mediante metadata.
+Se aplicó exclusivamente [2026-10-30-rate-limit-counters.sql](../../migrations/2026-10-30-rate-limit-counters.sql), SHA-256 `b8e66ae39aa46aaf9ac25d7fa4e8e7b28a0ee21060cd1a34403c119c9f6158ef`. La operación confirmó explícitamente el destino autorizado de Neon y su SSL antes de conectarse, con timeout de conexión/consulta y timeouts locales de DDL. Se verificaron esquema, columnas y restricciones mediante metadata.
 
 Resultado: `rate_limit_counter` con cuatro columnas NOT NULL, cuatro restricciones (PK compuesta y tres CHECK), un índice propio y cero filas. No hay relaciones ni cascadas. No se alteraron tablas existentes ni se ejecutaron borrados, seeds, resets, backfills o cambios en historia. La tabla es independiente y compatible con el código anterior; dejarla vacía no requiere rollback destructivo.
 

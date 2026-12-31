@@ -161,7 +161,7 @@ pnpm db:drop          # Retirado; termina con error sin borrar
 
 ## 📚 Documentación Técnica y Manuales
 
-El estado de la estabilización y sus pendientes se mantienen en [docs/dev/README.md](./docs/dev/README.md). Las funcionalidades nuevas se preparan después de cerrar los riesgos aplicables del plan de auditoría.
+El estado del proyecto y sus pendientes se mantienen en [docs/estado-actual.md](./docs/estado-actual.md). Los registros anteriores están archivados en [docs/historial](./docs/historial/README.md).
 
 | Documento | Enlace | Descripción |
 |---|---|---|

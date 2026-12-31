@@ -37,7 +37,7 @@ Las peticiones de Gmail del worker reciben señal de cancelación y timeout de 2
 
 ## Procedimiento de activación y autorización
 
-La [propuesta SQL](../migrations/2026-10-28-survey-reminders.sql) solo crea una tabla vacía, sus constraints e índices propios. No es un script automático de despliegue. No contiene ALTER, backfill, borrado, seed o cambios sobre tablas existentes. El usuario confirmó snapshot y autorizó expresamente añadir tablas/datos sin eliminar existentes; esta propuesta se aplicó el 28 de octubre antes de publicar el código.
+La [propuesta SQL](../../migrations/2026-10-28-survey-reminders.sql) solo crea una tabla vacía, sus constraints e índices propios. No es un script automático de despliegue. No contiene ALTER, backfill, borrado, seed o cambios sobre tablas existentes. El usuario confirmó snapshot y autorizó expresamente añadir tablas/datos sin eliminar existentes; esta propuesta se aplicó el 28 de octubre antes de publicar el código.
 
 Procedimiento seguido y controles de operación:
 

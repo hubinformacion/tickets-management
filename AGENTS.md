@@ -58,6 +58,7 @@ src/
 │   ├── shared/           # Componentes compartidos
 │   ├── admin/            # Componentes específicos de admin
 │   ├── agent/            # Componentes específicos de agente
+│   ├── catalog/          # Categorías y subcategorías (admin y agente)
 │   └── tickets/          # Componentes de tickets
 ├── db/                    # Base de datos
 │   ├── schema.ts         # Esquema Drizzle ORM
@@ -214,7 +215,7 @@ if (!result.success) {
 - **Excepción funcional confirmada el 30 de octubre de 2026:** la opción administrativa «Eliminar ticket definitivamente» debe ser destructiva y eliminar el ticket y sus datos relacionados, incluido su historial, cuando un administrador la confirma. No sustituirla por anulación ni conservar historia de ese ticket como resultado de esa operación. Esta excepción no autoriza al agente a ejecutar borrados de producción como prueba, mantenimiento o despliegue; la anulación ordinaria conserva su semántica de estado. La purga incluye registros operativos atribuibles de archivos y recordatorios; conserva contadores de códigos compartidos, usuarios, catálogos y recursos de otros tickets.
 - Cualquier operación excepcional sobre datos o esquema de producción requiere una propuesta concreta, respaldo y autorización específica del usuario; un permiso de merge o despliegue de código no la incluye.
 - En la estabilización actual, el usuario autorizó expresamente cambios aditivos y nuevas tablas compatibles, con snapshot confirmado el 28 de octubre de 2026. Continuar dentro de ese alcance sin repetir la solicitud de permiso; no cubre borrados, backfills ni cambios destructivos.
-- El 30 de octubre de 2026 el usuario autorizó expresamente añadir los tres índices documentados de proveedores/cohortes/historial. Se aplicaron concurrentemente y se verificaron como válidos/listos; ver `docs/dev/2026-10-30-aplicacion-indices.md`. Esta operación no amplía permisos para borrar datos, quitar índices existentes o ejecutar migraciones destructivas.
+- El 30 de octubre de 2026 el usuario autorizó expresamente añadir los tres índices documentados de proveedores/cohortes/historial. Se aplicaron concurrentemente y se verificaron como válidos/listos; ver `docs/historial/dev/2026-10-30-aplicacion-indices.md`. Esta operación no amplía permisos para borrar datos, quitar índices existentes o ejecutar migraciones destructivas.
 - NUNCA commitear `.env.local` o archivos con secretos
 - Usar variables de entorno para configuración sensible
 - Validar SIEMPRE inputs del usuario con Zod
@@ -324,6 +325,12 @@ if (!result.success) {
 - **Rate limiting:** `createRateLimiter('MODERATE', 'comments:create')` crea el limiter de forma síncrona; su comprobación es async y exige `await`. El namespace evita mezclar operaciones y PostgreSQL coordina instancias.
 - **Rendimiento (Vercel Best Practices):** El renderizado del dashboard está optimizado. Para nuevas integraciones se exige usar `Promise.all()` en queries simultáneas para abolir *waterfalls*. Reemplazar condicionales inestables (`&&`) con renderizados estrictos (`? : null`).
 - **Aspecto Premium:** Uso extendido de barras nativas con Tailwind (ej. `<MiniBar>`) y *Skeletons* de carga que emulan exactamente el diseño subyacente (ej. diseño *split-screen* del Login y 404 globales). Jamás usar componentes genéricos descuidados.
+
+## 📚 Documentación
+
+- `docs/estado-actual.md` es el único resumen vigente: actualizarlo en cada entrega, sin crear un documento por cambio.
+- `docs/historial/` es un archivo de solo consulta; sus instrucciones y pendientes no están vigentes.
+- Las categorías y subcategorías comparten pantalla en `src/components/catalog/`; los componentes de admin y agente solo aportan sus acciones.
 
 ## 🔄 Reglas de Desarrollo
 

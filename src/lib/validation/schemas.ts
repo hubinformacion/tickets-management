@@ -156,6 +156,37 @@ export const updateBusinessHoursSchema = z.object({
 
 export type UpdateBusinessHoursSchema = z.infer<typeof updateBusinessHoursSchema>;
 
+// ─── Ajustes generales y usuarios (administración) ───
+
+const httpUrlSchema = z.url({ protocol: /^https?$/, error: "Ingresa un enlace válido que empiece con http:// o https://" });
+
+export const appSettingSchema = z.discriminatedUnion("key", [
+  z.object({ key: z.literal("allow_new_tickets"), value: z.enum(["true", "false"]) }),
+  z.object({
+    key: z.literal("ticket_disabled_message"),
+    value: z.string().trim().max(1000, "El mensaje admite como máximo 1000 caracteres"),
+  }),
+  z.object({
+    key: z.literal("knowledge_base_url"),
+    value: z.string().trim().max(2000, "El enlace es demasiado largo").pipe(z.union([z.literal(""), httpUrlSchema], {
+      error: "Ingresa un enlace válido que empiece con http:// o https://",
+    })),
+  }),
+]);
+
+const userIdSchema = z.string().trim().min(1).max(256);
+
+export const updateUserRoleSchema = z.discriminatedUnion("role", [
+  z.object({ userId: userIdSchema, role: z.enum(["user", "admin"]) }),
+  z.object({
+    userId: userIdSchema,
+    role: z.literal("agent"),
+    attentionAreaId: z.number({ error: "Se requiere un área de atención para el agente" }).int().positive(),
+  }),
+]);
+
+export const toggleUserActiveSchema = z.object({ userId: userIdSchema, isActive: z.boolean() });
+
 // ─── Provider schemas (admin/agent config) ───
 
 export const createProviderSchema = z.object({

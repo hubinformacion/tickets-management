@@ -5,6 +5,8 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  '@biomejs/biome:optional': '-'
+  fsevents:optional: '-'
   '@tailwindcss/typography>postcss-selector-parser': ^6.1.6
   drizzle-kit>tsx: 4.23.18
   '@esbuild-kit/core-utils>esbuild': ^0.25.12
@@ -4929,10 +4931,6 @@ packages:
 
   zwitch@2.0.4:
     resolution: {integrity: sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==}
-
-ignoredOptionalDependencies:
-  - '@biomejs/biome'
-  - fsevents
 
 snapshots:
 

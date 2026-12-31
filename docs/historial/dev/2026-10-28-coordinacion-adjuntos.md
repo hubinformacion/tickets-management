@@ -10,7 +10,7 @@ También se bloquea y relee el ticket antes de validar permisos, área y estado 
 
 ## Esquema autorizado
 
-El usuario confirmó snapshot y autorizó cambios aditivos sin operaciones destructivas. Se aplicó [la tabla independiente `attachment_revert`](../migrations/2026-10-28-attachment-reverts.sql), SHA-256 `34fdf22bd4648e5c76dce04bd64ed819160b421265cd49f152a42239fa3b9a80`, con 10 columnas, 2 índices, 5 constraints y 0 filas después de crearla. No añade columnas a tablas existentes ni ejecuta backfills.
+El usuario confirmó snapshot y autorizó cambios aditivos sin operaciones destructivas. Se aplicó [la tabla independiente `attachment_revert`](../../migrations/2026-10-28-attachment-reverts.sql), SHA-256 `34fdf22bd4648e5c76dce04bd64ed819160b421265cd49f152a42239fa3b9a80`, con 10 columnas, 2 índices, 5 constraints y 0 filas después de crearla. No añade columnas a tablas existentes ni ejecuta backfills.
 
 La conexión exigió el destino Neon configurado y TLS `verify-full`. La migración usa transacción, lock timeout de 3 segundos y statement timeout de 30 segundos. La comprobación posterior se hizo en READ ONLY. No se ejecutaron reset, drop, seed, setup o db:push ni se eliminaron registros históricos. No se probó restauración del snapshot de forma independiente.
 

@@ -2,10 +2,9 @@
 
 import { useForm, useWatch, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { createTicketFormSchema, type CreateTicketFormSchema } from "@/lib/validation/schemas";
+import type { CreateTicketFormSchema } from "@/lib/validation/schemas";
 
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormDescription, FormMessage } from "@/components/ui/form";
 
 import { toast } from "sonner";
@@ -14,11 +13,8 @@ import { useState, useTransition, useMemo, lazy, Suspense, useCallback, useId } 
 import {
   Loader2,
   ArrowLeft,
-  AlertTriangle,
   Bell,
-  Lightbulb,
   Paperclip,
-  Info,
 } from "lucide-react";
 import { UserSelector } from "@/components/ui/user-selector";
 import Link from "next/link";
@@ -29,140 +25,26 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { PrioritySelector } from "@/components/tickets/priority-selector";
 import { DiffusionFields } from "@/components/tickets/diffusion-fields";
 import { FedFields } from "@/components/tickets/fed-fields";
-import { FED_SIDEBAR_INSTRUCTIONS, getFedFieldConfig } from "@/lib/constants/fed-fields";
+import { TicketClassificationFields } from "@/components/tickets/ticket-classification-fields";
+import { useFormProgress, useSidebarContext } from "@/components/tickets/ticket-form-context";
+import { buildTicketFormData, buildTicketFormSchema } from "@/components/tickets/ticket-form-schema";
+import { TicketFormSidebar } from "@/components/tickets/ticket-form-sidebar";
+import type { TicketFormArea, TicketFormCategory, TicketFormUser } from "@/components/tickets/ticket-form-types";
+import { getFedFieldConfig } from "@/lib/constants/fed-fields";
 import { MAX_ATTACHMENT_SIZE_LABEL } from "@/lib/constants/attachments";
 
 const FileUpload = lazy(() =>
   import("@/components/shared/file-upload").then(mod => ({ default: mod.FileUpload }))
 );
 
-interface User {
-  id: string;
-  name: string;
-  email: string;
-  image?: string | null;
-}
-
-interface Category {
-  id: number;
-  name: string;
-  description: string | null;
-  attentionAreaId?: number | null;
-  subcategories: Array<{
-    id: number;
-    name: string;
-    description: string | null;
-  }>;
-}
-
-interface AttentionArea {
-  id: number;
-  name: string;
-  slug: string;
-  isAcceptingTickets: boolean;
-}
-
-interface PriorityConfigItem {
-  id: number;
-  attentionAreaId: number;
-  priority: string;
-  description: string;
-  slaHours: number;
-}
+const FORM_ID = "ticket-form";
 
 interface NewTicketFormProps {
-  availableUsers: User[];
+  availableUsers: TicketFormUser[];
   allowNewTickets?: boolean;
-  categories: Category[];
-  attentionAreas: AttentionArea[];
+  categories: TicketFormCategory[];
+  attentionAreas: TicketFormArea[];
   disabledMessage?: string | null;
-  priorityConfigs?: PriorityConfigItem[];
-}
-
-
-interface SidebarContext {
-  areaName: string;
-  category?: { name: string; description: string | null };
-  subcategory?: { name: string; description: string | null };
-  tips: string[];
-}
-
-// Contexto dinámico del panel lateral según el estado del formulario
-function useSidebarContext(
-  selectedAttentionArea: number | null,
-  selectedCategory: number | null,
-  selectedSubcategory: number | null,
-  attentionAreas: AttentionArea[],
-  categories: Category[]
-): SidebarContext {
-  return useMemo(() => {
-    const area = attentionAreas.find(a => a.id === selectedAttentionArea);
-    const category = categories.find(c => c.id === selectedCategory);
-    const subcategory = category?.subcategories.find(s => s.id === selectedSubcategory);
-
-    const isDiffusion = area?.slug === "DIF";
-    const isFed = area?.slug === "FED";
-
-    let tips: string[];
-    if (isFed) {
-      tips = [
-        ...FED_SIDEBAR_INSTRUCTIONS.general,
-        ...FED_SIDEBAR_INSTRUCTIONS.plazos,
-      ];
-    } else if (isDiffusion) {
-      tips = [
-        "Indica las fechas con la mayor anticipación posible",
-        "Describe detalladamente el evento o actividad a difundir",
-        "Especifica el público objetivo para una mejor segmentación",
-      ];
-    } else {
-      tips = [
-        "Describe el problema con el mayor detalle posible",
-        "Adjunta capturas o enlaces relevantes en la descripción",
-      ];
-    }
-
-    return {
-      areaName: area ? area.name : "Selecciona un área para comenzar",
-      category: category ? { name: category.name, description: category.description } : undefined,
-      subcategory: subcategory ? { name: subcategory.name, description: subcategory.description } : undefined,
-      tips,
-    };
-  }, [selectedAttentionArea, selectedCategory, selectedSubcategory, attentionAreas, categories]);
-}
-
-// Progreso del formulario
-function useFormProgress(formValues: Partial<CreateTicketFormSchema>, hasDescription: boolean, isDiffusion: boolean, isFed: boolean) {
-  return useMemo(() => {
-    let fields;
-    if (isDiffusion) {
-      fields = [
-        { label: "Clasificación", done: Boolean(formValues.attentionAreaId && formValues.categoryId && formValues.subcategoryId) },
-        { label: "Asunto", done: Boolean(formValues.title && formValues.title.length >= 5) },
-        { label: "Prioridad", done: Boolean(formValues.priority) },
-        { label: "Fechas", done: Boolean(formValues.activityStartDate && formValues.desiredDiffusionDate) },
-        { label: "Público", done: Boolean(formValues.targetAudience) },
-        { label: "Descripción", done: hasDescription },
-      ];
-    } else if (isFed) {
-      fields = [
-        { label: "Clasificación", done: Boolean(formValues.attentionAreaId && formValues.categoryId && formValues.subcategoryId) },
-        { label: "Asunto", done: Boolean(formValues.title && formValues.title.length >= 5) },
-        { label: "Prioridad", done: Boolean(formValues.priority) },
-        { label: "Campos extra", done: Boolean(formValues.fedDocumentLink) },
-        { label: "Descripción", done: hasDescription },
-      ];
-    } else {
-      fields = [
-        { label: "Clasificación", done: Boolean(formValues.attentionAreaId && formValues.categoryId && formValues.subcategoryId) },
-        { label: "Asunto", done: Boolean(formValues.title && formValues.title.length >= 5) },
-        { label: "Prioridad", done: Boolean(formValues.priority) },
-        { label: "Descripción", done: hasDescription },
-      ];
-    }
-    const completed = fields.filter(f => f.done).length;
-    return { fields, completed, total: fields.length };
-  }, [formValues, hasDescription, isDiffusion, isFed]);
 }
 
 export function NewTicketForm({
@@ -194,87 +76,10 @@ export function NewTicketForm({
     return cat?.subcategories.find(s => s.id === selectedSubcategory)?.name ?? null;
   }, [isFondoEditorial, selectedCategory, selectedSubcategory, categories]);
 
-  const dynamicSchema = useMemo(() => {
-    return createTicketFormSchema.superRefine((data, ctx) => {
-      if (!data.priority) {
-        ctx.addIssue({
-          code: "custom",
-          message: "Selecciona una prioridad",
-          path: ["priority"],
-        });
-      }
-
-      if (isDiffusion) {
-        if (!data.activityStartDate) {
-          ctx.addIssue({
-            code: "custom",
-            message: "La fecha de inicio de la actividad es obligatoria",
-            path: ["activityStartDate"],
-          });
-        }
-        if (!data.desiredDiffusionDate) {
-          ctx.addIssue({
-            code: "custom",
-            message: "La fecha deseada de difusión es obligatoria",
-            path: ["desiredDiffusionDate"],
-          });
-        }
-        if (!data.targetAudience || data.targetAudience.trim() === "") {
-          ctx.addIssue({
-            code: "custom",
-            message: "El público objetivo es obligatorio",
-            path: ["targetAudience"],
-          });
-        }
-      }
-
-      // Validación dinámica para Fondo Editorial
-      if (isFondoEditorial && selectedSubcategoryName) {
-        const config = getFedFieldConfig(selectedSubcategoryName);
-        if (config) {
-          if (config.requestType && !data.fedRequestType) {
-            ctx.addIssue({
-              code: "custom",
-              message: "Selecciona el tipo de solicitud",
-              path: ["fedRequestType"],
-            });
-          }
-          if (config.documentLink?.required && !data.fedDocumentLink) {
-            ctx.addIssue({
-              code: "custom",
-              message: "El link del documento es obligatorio",
-              path: ["fedDocumentLink"],
-            });
-          }
-          if (config.quantity?.required && !data.fedQuantity) {
-            ctx.addIssue({
-              code: "custom",
-              message: `${config.quantity.label} es obligatorio`,
-              path: ["fedQuantity"],
-            });
-          }
-          if (config.numberOfPages?.required && !data.fedNumberOfPages) {
-            ctx.addIssue({
-              code: "custom",
-              message: "El número de páginas es obligatorio",
-              path: ["fedNumberOfPages"],
-            });
-          }
-          if (config.maxWords && data.description) {
-            const plainText = data.description.replace(/<[^>]*>/g, " ").trim();
-            const wordCount = plainText.split(/\s+/).filter(Boolean).length;
-            if (wordCount > config.maxWords) {
-              ctx.addIssue({
-                code: "custom",
-                message: `La descripción no debe superar las ${config.maxWords} palabras (actual: ${wordCount} palabras)`,
-                path: ["description"],
-              });
-            }
-          }
-        }
-      }
-    });
-  }, [isDiffusion, isFondoEditorial, selectedSubcategoryName]);
+  const dynamicSchema = useMemo(
+    () => buildTicketFormSchema({ isDiffusion, isFondoEditorial, selectedSubcategoryName }),
+    [isDiffusion, isFondoEditorial, selectedSubcategoryName],
+  );
 
   // Un único formulario con schema unificado
   const form = useForm<CreateTicketFormSchema>({
@@ -297,8 +102,6 @@ export function NewTicketForm({
 
   const sidebarContext = useSidebarContext(selectedAttentionArea, selectedCategory, selectedSubcategory, attentionAreas, categories);
   const progress = useFormProgress(watchedValues, hasDescription, isDiffusion, isFondoEditorial);
-
-
 
   // Cuando cambia el área, resetear campos específicos y sincronizar el estado
   const handleAreaChange = useCallback((areaId: number) => {
@@ -357,43 +160,9 @@ export function NewTicketForm({
   }
 
   const onSubmit = (data: CreateTicketFormSchema) => {
-    const formData = new FormData();
-
-    // Separar campos FED del resto
-    const fedKeys = ["fedRequestType", "fedDocumentLink", "fedQuantity", "fedNumberOfPages"] as const;
-
-    Object.entries(data).forEach(([key, value]) => {
-      // Saltar campos FED — se serializan como metadata
-      if (fedKeys.includes(key as typeof fedKeys[number])) return;
-      if (value !== undefined && value !== null && value !== "") {
-        formData.append(key, value.toString());
-      }
+    const formData = buildTicketFormData(data, {
+      isDiffusion, isFondoEditorial, selectedSubcategoryName, watchers: selectedWatchers, uploadToken,
     });
-
-    // Serializar metadata FED como JSON
-    if (isFondoEditorial) {
-      const metadata: Record<string, unknown> = {};
-      if (data.fedRequestType) metadata.requestType = data.fedRequestType;
-      if (data.fedDocumentLink) metadata.documentLink = data.fedDocumentLink;
-      if (data.fedQuantity) {
-        metadata.quantity = data.fedQuantity;
-        // Obtener label de cantidad de la config
-        if (selectedSubcategoryName) {
-          const config = getFedFieldConfig(selectedSubcategoryName);
-          if (config?.quantity) metadata.quantityLabel = config.quantity.label;
-        }
-      }
-      if (data.fedNumberOfPages) metadata.numberOfPages = data.fedNumberOfPages;
-
-      if (Object.keys(metadata).length > 0) {
-        formData.append("metadata", JSON.stringify(metadata));
-      }
-    }
-
-    formData.append("watchers", JSON.stringify(selectedWatchers));
-    if (!isDiffusion) {
-      formData.append("uploadToken", uploadToken);
-    }
 
     startTransition(async () => {
       const result = await createTicketAction(formData);
@@ -404,13 +173,6 @@ export function NewTicketForm({
       }
     });
   };
-
-  // Filtrar categorías según área de atención
-  const filteredCategories = selectedAttentionArea
-    ? categories.filter(c => c.attentionAreaId === selectedAttentionArea)
-    : [];
-
-  const currentSubcategories = categories.find(c => c.id === selectedCategory)?.subcategories || [];
 
   // Clasificación completa: el usuario ya eligió área + categoría + subcategoría
   const hasClassification = Boolean(selectedAttentionArea && selectedCategory && selectedSubcategory);
@@ -433,144 +195,21 @@ export function NewTicketForm({
         <div className="flex-1 min-w-0">
           <Form {...form}>
             <TooltipProvider delayDuration={300}>
-              <form onSubmit={form.handleSubmit(onSubmit)} id="ticket-form">
-                <div className="rounded-xl border border-border bg-card p-6">
-                  <p className="text-sm font-medium mb-1">Clasifica tu solicitud</p>
-                  <p className="text-xs text-muted-foreground mb-4">
-                    Selecciona el área, categoría y subcategoría para continuar
-                  </p>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <FormField
-                      control={form.control}
-                      name="attentionAreaId"
-                      render={({ field }) => (
-                        <FormItem>
-                          <Select
-                            onValueChange={(val) => {
-                              const areaId = Number(val);
-                              field.onChange(areaId);
-                              handleAreaChange(areaId);
-                            }}
-                            value={field.value?.toString() ?? ""}
-                            required
-                          >
-                            <FormControl>
-                              <SelectTrigger
-                                size="sm"
-                                className={cn(
-                                  "w-fit text-xs rounded-md border gap-1 pl-2.5 pr-1.5 max-w-[200px]",
-                                  field.value
-                                    ? "border-foreground/15 text-foreground"
-                                    : "border-dashed border-muted-foreground/30 text-muted-foreground"
-                                )}
-                              >
-                                <SelectValue placeholder="Área de atención" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {attentionAreas.map((area) => (
-                                <SelectItem
-                                  key={area.id}
-                                  value={area.id.toString()}
-                                  disabled={!area.isAcceptingTickets}
-                                >
-                                  {area.name} {!area.isAcceptingTickets && "(Cerrado)"}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <span className="text-muted-foreground/30 text-sm select-none">/</span>
-
-                    <FormField
-                      control={form.control}
-                      name="categoryId"
-                      render={({ field }) => (
-                        <FormItem>
-                          <Select
-                            onValueChange={(val) => {
-                              field.onChange(Number(val));
-                              setSelectedCategory(Number(val));
-                              form.setValue("subcategoryId", 0);
-                              setSelectedSubcategory(null);
-                            }}
-                            value={field.value?.toString() ?? ""}
-                            disabled={!selectedAttentionArea || filteredCategories.length === 0}
-                            required
-                          >
-                            <FormControl>
-                              <SelectTrigger
-                                size="sm"
-                                className={cn(
-                                  "w-fit text-xs rounded-md border gap-1 pl-2.5 pr-1.5 max-w-[200px]",
-                                  field.value
-                                    ? "border-foreground/15 text-foreground"
-                                    : "border-dashed border-muted-foreground/30 text-muted-foreground"
-                                )}
-                              >
-                                <SelectValue placeholder="Categoría" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {filteredCategories.map((cat) => (
-                                <SelectItem key={cat.id} value={cat.id.toString()}>
-                                  {cat.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <span className="text-muted-foreground/30 text-sm select-none">/</span>
-
-                    <FormField
-                      control={form.control}
-                      name="subcategoryId"
-                      render={({ field }) => (
-                        <FormItem>
-                          <Select
-                            onValueChange={(val) => {
-                              field.onChange(Number(val));
-                              setSelectedSubcategory(Number(val));
-                            }}
-                            value={field.value ? field.value.toString() : ""}
-                            disabled={!selectedCategory || currentSubcategories.length === 0}
-                            required
-                          >
-                            <FormControl>
-                              <SelectTrigger
-                                size="sm"
-                                className={cn(
-                                  "w-fit text-xs rounded-md border gap-1 pl-2.5 pr-1.5 max-w-[200px]",
-                                  field.value
-                                    ? "border-foreground/15 text-foreground"
-                                    : "border-dashed border-muted-foreground/30 text-muted-foreground"
-                                )}
-                              >
-                                <SelectValue placeholder="Subcategoría" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {currentSubcategories.map((sub) => (
-                                <SelectItem key={sub.id} value={sub.id.toString()}>
-                                  {sub.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                </div>
+              <form onSubmit={form.handleSubmit(onSubmit)} id={FORM_ID}>
+                <TicketClassificationFields
+                  form={form}
+                  attentionAreas={attentionAreas}
+                  categories={categories}
+                  selectedAttentionArea={selectedAttentionArea}
+                  selectedCategory={selectedCategory}
+                  onAreaChange={handleAreaChange}
+                  onCategoryChange={(categoryId) => {
+                    setSelectedCategory(categoryId);
+                    form.setValue("subcategoryId", 0);
+                    setSelectedSubcategory(null);
+                  }}
+                  onSubcategoryChange={setSelectedSubcategory}
+                />
 
                 <div
                   className={cn(
@@ -762,151 +401,15 @@ export function NewTicketForm({
           </Form>
         </div>
 
-        <aside className="hidden lg:flex lg:flex-col w-72 shrink-0 sticky top-4 gap-4">
-          <div className="rounded-xl border border-border bg-card p-5 space-y-4">
-            {/* Progreso — indicador compacto */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                {progress.fields.map((field, i) => (
-                  <div
-                    key={i}
-                    className={cn(
-                      "h-1.5 w-5 rounded-full transition-colors duration-300",
-                      field.done ? "bg-foreground" : "bg-muted-foreground/15"
-                    )}
-                  />
-                ))}
-              </div>
-              <span className="text-xs tabular-nums text-muted-foreground">
-                {progress.completed}/{progress.total}
-              </span>
-            </div>
-
-            <div className="border-t border-border" />
-
-            {/* Contexto dinámico */}
-            <div className="space-y-4">
-              {/* Clasificación */}
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <Lightbulb className="h-3.5 w-3.5 text-muted-foreground" />
-                  <p className="text-xs font-semibold text-foreground">
-                    {sidebarContext.areaName}
-                  </p>
-                </div>
-
-                {(sidebarContext.category || sidebarContext.subcategory) && (
-                  <ul className="space-y-2.5 pl-1">
-                    {sidebarContext.category && (
-                      <li className="flex items-start gap-2.5">
-                        <div className="mt-1.5 h-1.5 w-1.5 rounded-full bg-foreground/30 shrink-0" />
-                        <div className="space-y-0.5">
-                          <p className="text-[11px] font-semibold text-foreground/90 leading-snug">
-                            {sidebarContext.category.name}
-                          </p>
-                          {sidebarContext.category.description && (
-                            <p className="text-[11px] text-muted-foreground leading-relaxed">
-                              {sidebarContext.category.description}
-                            </p>
-                          )}
-                        </div>
-                      </li>
-                    )}
-                    {sidebarContext.subcategory && (
-                      <li className="flex items-start gap-2.5">
-                        <div className="mt-1.5 h-1.5 w-1.5 rounded-full bg-foreground/30 shrink-0" />
-                        <div className="space-y-0.5">
-                          <p className="text-[11px] font-semibold text-foreground/90 leading-snug">
-                            {sidebarContext.subcategory.name}
-                          </p>
-                          {sidebarContext.subcategory.description && (
-                            <p className="text-[11px] text-muted-foreground leading-relaxed">
-                              {sidebarContext.subcategory.description}
-                            </p>
-                          )}
-                        </div>
-                      </li>
-                    )}
-                  </ul>
-                )}
-              </div>
-
-              {/* Separador */}
-              <div className="border-t border-border/50" />
-
-              {/* Instrucciones */}
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <Info className="h-3.5 w-3.5 text-muted-foreground" />
-                  <p className="text-xs font-semibold text-foreground">
-                    Instrucciones
-                  </p>
-                </div>
-                <ul className="space-y-2.5 pl-1">
-                  {sidebarContext.tips.map((tip, i) => (
-                    <li key={i} className="flex items-start gap-2.5">
-                      <div className="mt-1.5 h-1.5 w-1.5 rounded-full bg-foreground/30 shrink-0" />
-                      <span className="text-[11px] text-muted-foreground leading-relaxed">
-                        {tip}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            <div className="border-t border-border" />
-
-            {/* Aviso de emergencia */}
-            <div className="flex items-start gap-2 rounded-lg bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 px-3 py-2.5">
-              <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-500 shrink-0 mt-0.5" />
-              <div>
-                <p className="text-[11px] font-medium text-amber-900 dark:text-amber-200">¿Es un caso crítico?</p>
-                <p className="text-[11px] text-amber-800 dark:text-amber-300/80 mt-0.5 leading-relaxed">
-                  Contáctanos directamente al chat grupal después de crear el ticket.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Tarjeta 2: Notificar a (observadores) */}
-          <div className="rounded-xl border border-border bg-card p-5 space-y-3">
-            <div className="flex items-center gap-2">
-              <Bell className="h-3.5 w-3.5 text-muted-foreground" />
-              <p className="text-sm font-medium">Notificar a</p>
-            </div>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
-              Estos usuarios podrán dar seguimiento al ticket
-            </p>
-            <UserSelector
-              users={availableUsers}
-              selectedUserIds={selectedWatchers}
-              onSelectionChange={setSelectedWatchers}
-              placeholder="Buscar personas..."
-            />
-          </div>
-
-          {/* Tarjeta 3: Acciones */}
-          <div className="rounded-xl border border-border bg-card p-4 space-y-2">
-            <Button
-              type="submit"
-              className="w-full"
-              disabled={isPending}
-              onClick={() => {
-                const formEl = document.getElementById("ticket-form") as HTMLFormElement | null;
-                if (formEl) formEl.requestSubmit();
-              }}
-            >
-              {isPending && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
-              Crear ticket
-            </Button>
-            <Link href="/dashboard" className="block">
-              <Button type="button" variant="ghost" size="sm" className="w-full">
-                Cancelar
-              </Button>
-            </Link>
-          </div>
-        </aside>
+        <TicketFormSidebar
+          formId={FORM_ID}
+          context={sidebarContext}
+          progress={progress}
+          users={availableUsers}
+          watchers={selectedWatchers}
+          onWatchersChange={setSelectedWatchers}
+          isPending={isPending}
+        />
       </div>
     </div>
   );

@@ -13,7 +13,7 @@ Se ejecuta el bloque de operación segura del plan aprobado. Se eligió retirar 
 - La ejecución exige una `MAINTENANCE_DATABASE_URL` separada de `DATABASE_URL`, IP literal de loopback, URL sin parámetros y confirmación de operación/destino. Se bloquean entornos producción y Vercel.
 - Seeds, migración antigua y backfill validan antes de importar el cliente o crear conexiones. La migración también exige origen local distinto del destino y ya no reporta éxito tras un fallo.
 - El config por defecto de Drizzle deja de leer `.env.local` y no incluye credenciales. Push/Studio usan un config local separado que vuelve a validar destino y confirmación. Setup instala el esquema y los seeds locales, pero ya no instala paquetes; un subproceso fallido detiene los siguientes pasos.
-- Los manuales dejan de recomendar reset como verificación. Las instrucciones de uso están en [Mantenimiento seguro de BD](../mantenimiento-bd.md).
+- Los manuales dejan de recomendar reset como verificación. Las instrucciones de uso están en [Mantenimiento seguro de BD](../../mantenimiento-bd.md).
 
 ## Validación y límites
 

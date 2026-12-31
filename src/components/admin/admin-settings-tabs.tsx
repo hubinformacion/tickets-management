@@ -4,7 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { SettingsForm } from "@/components/admin/settings-form";
 import { AdminCategoriesManagement as CategoriesManagement } from "@/components/admin/categories-management";
-import { SubcategoriesManagement } from "@/components/admin/subcategories-management";
+import { AdminSubcategoriesManagement as SubcategoriesManagement } from "@/components/admin/subcategories-management";
 import { Tag, Grid3x3, Settings } from "lucide-react";
 import { Gauge, Share2 } from "lucide-react";
 
