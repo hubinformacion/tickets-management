@@ -6,6 +6,7 @@ import { createTicketSchema, createFedTicketSchema, createDiffusionTicketSchema,
 import { requireAuth } from "@/lib/auth/helpers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
+import { isAttentionAreaSlug } from "@/lib/constants/attention-areas";
 import { TICKET_STATUS } from "@/lib/constants/tickets";
 import { sendTicketCreatedEmail } from "@/lib/email/send-emails";
 import { eq, inArray, and } from "drizzle-orm";
@@ -51,7 +52,7 @@ export async function createTicketAction(formData: FormData) {
     where: eq(attentionAreas.id, attentionAreaIdNum),
   });
 
-  if (!targetArea?.isActive || !["TSI", "DIF", "FED"].includes(targetArea.slug)) {
+  if (!targetArea?.isActive || !isAttentionAreaSlug(targetArea.slug)) {
     return { error: "Área de atención inválida" };
   }
 

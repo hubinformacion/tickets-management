@@ -1,9 +1,7 @@
 "use server";
 
 import { db } from "@/db";
-import { priorityConfig, providers } from "@/db/schema";
 import { requireAuth } from "@/lib/auth/helpers";
-import { eq } from "drizzle-orm";
 
 export async function getActiveCategories() {
   await requireAuth();
@@ -60,70 +58,6 @@ export async function getActiveAttentionAreas() {
     return areas;
   } catch (error) {
     console.error("Error fetching attention areas:", error);
-    return [];
-  }
-}
-
-export async function getAllPriorityConfigs() {
-  await requireAuth();
-
-  try {
-    const configs = await db.query.priorityConfig.findMany({
-      with: {
-        attentionArea: {
-          columns: { id: true, name: true, slug: true },
-        },
-      },
-    });
-    return configs;
-  } catch (error) {
-    console.error("Error fetching priority configs:", error);
-    return [];
-  }
-}
-
-export async function getPriorityConfigByArea(attentionAreaId: number) {
-  await requireAuth();
-
-  try {
-    const configs = await db.query.priorityConfig.findMany({
-      where: eq(priorityConfig.attentionAreaId, attentionAreaId),
-    });
-    return configs;
-  } catch (error) {
-    console.error("Error fetching priority config for area:", error);
-    return [];
-  }
-}
-
-export async function getAllProviders() {
-  await requireAuth();
-
-  try {
-    const allProviders = await db.query.providers.findMany({
-      with: {
-        attentionArea: {
-          columns: { id: true, name: true, slug: true },
-        },
-      },
-    });
-    return allProviders;
-  } catch (error) {
-    console.error("Error fetching providers:", error);
-    return [];
-  }
-}
-
-export async function getProvidersByArea(attentionAreaId: number) {
-  await requireAuth();
-
-  try {
-    const areaProviders = await db.query.providers.findMany({
-      where: eq(providers.attentionAreaId, attentionAreaId),
-    });
-    return areaProviders;
-  } catch (error) {
-    console.error("Error fetching providers for area:", error);
     return [];
   }
 }

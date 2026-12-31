@@ -1,15 +1,5 @@
-interface SurveyRatings {
-  responseTimeRating: number;
-  communicationRating: number;
-  solutionRating: number;
-  overallRating: number;
-}
-
-const criteria = {
-  responseTime: "responseTimeRating", communication: "communicationRating",
-  solution: "solutionRating", overall: "overallRating",
-} as const;
-type Criterion = keyof typeof criteria;
+const criteria = ["responseTime", "communication", "solution", "overall"] as const;
+type Criterion = typeof criteria[number];
 export interface SurveyRatingBucket { criterion: Criterion; rating: number | null; count: number }
 
 function emptyDistributions() {
@@ -19,7 +9,7 @@ function emptyDistributions() {
 function finalizeSummary(distributions: ReturnType<typeof emptyDistributions>, totalSurveys: number, resolvedCount: number, invalidRatingCount: number) {
   const averages = { responseTime: 0, communication: 0, solution: 0, overall: 0 };
   const availableAverages: number[] = [];
-  for (const criterion of Object.keys(criteria) as Criterion[]) {
+  for (const criterion of criteria) {
     const counts = distributions[criterion];
     const total = counts.reduce((sum, count) => sum + count, 0);
     if (total) {
@@ -50,17 +40,4 @@ export function summarizeUserSurveyBuckets(buckets: readonly SurveyRatingBucket[
     else distributions[bucket.criterion][bucket.rating - 1] += bucket.count;
   }
   return finalizeSummary(distributions, totalSurveys, resolvedCount, invalidRatingCount);
-}
-
-export function summarizeUserSurveys(surveys: readonly SurveyRatings[], resolvedCount: number) {
-  const distributions = emptyDistributions();
-  let invalidRatingCount = 0;
-  for (const criterion of Object.keys(criteria) as Criterion[]) {
-    for (const survey of surveys) {
-      const rating = survey[criteria[criterion]];
-      if (!Number.isInteger(rating) || rating < 1 || rating > 5) invalidRatingCount++;
-      else distributions[criterion][rating - 1]++;
-    }
-  }
-  return finalizeSummary(distributions, surveys.length, resolvedCount, invalidRatingCount);
 }

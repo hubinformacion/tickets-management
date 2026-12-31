@@ -216,12 +216,6 @@ async function getResolutionCycles(areaId?: number, range?: AnalyticsPeriodInput
   return result.rows;
 }
 
-/** Promedio en horas hábiles de ciclos con inicio y cierre válidos. */
-export async function getAvgResolutionTime(areaId?: number, range?: AnalyticsPeriodInput) {
-  const stats = summarizeResolutionCycles(await getResolutionCycles(areaId, range));
-  return stats.map(area => ({ areaName: area.areaName, avgHours: area.totalHours / area.measuredCycles }));
-}
-
 /** Cumplimiento de ciclos cerrados en el periodo, con el SLA y horario vigentes. */
 export async function getSLACompliance(areaId?: number, range?: AnalyticsPeriodInput): Promise<SLACompliance[]> {
   const stats = summarizeResolutionCycles(await getResolutionCycles(areaId, range));

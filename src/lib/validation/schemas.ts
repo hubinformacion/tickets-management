@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ATTENTION_AREA_SLUGS } from "@/lib/constants/attention-areas";
 import { isCalendarDate } from "@/lib/utils/calendar-date";
 
 export const calendarDateSchema = z.iso.date("Ingresa una fecha válida (AAAA-MM-DD)")
@@ -11,7 +12,6 @@ export const ticketStatusSchema = z.enum(["open", "in_progress", "pending_valida
 export const ticketMessageSchema = z.string().trim().min(1).max(20000);
 
 export const paginationPageSchema = z.coerce.number().int().positive();
-export const surveyPageSchema = paginationPageSchema;
 export const providerTicketSearchSchema = z.string().trim().max(120, "Máximo 120 caracteres")
   .refine(value => value.length === 0 || value.length >= 2, "Escribe al menos dos caracteres");
 
@@ -145,16 +145,36 @@ const timeStringSchema = z.string().regex(
   "Formato de hora inválido (HH:MM)"
 );
 
-export const updateBusinessHoursSchema = z.object({
-  id: z.coerce.number().min(1),
-  businessStartTime: timeStringSchema,
-  businessEndTime: timeStringSchema,
-}).refine(
-  (data) => data.businessStartTime < data.businessEndTime,
-  { message: "La hora de inicio debe ser anterior a la hora de fin", path: ["businessEndTime"] }
-);
+const businessHoursFields = {
+  businessStartTime: timeStringSchema.default("08:30"),
+  businessEndTime: timeStringSchema.default("18:30"),
+  businessDays: z.string().regex(/^[0-6](,[0-6])*$/, "Formato de días inválido").default("1,2,3,4,5"),
+};
 
-export type UpdateBusinessHoursSchema = z.infer<typeof updateBusinessHoursSchema>;
+const hasValidHours = (data: { businessStartTime: string; businessEndTime: string }) =>
+  data.businessStartTime < data.businessEndTime;
+const invalidHours = { message: "La hora de inicio debe ser anterior a la hora de fin", path: ["businessEndTime"] };
+
+export const businessHoursSchema = z.object(businessHoursFields).refine(hasValidHours, invalidHours);
+
+// ─── Áreas de atención (administración) ───
+
+const attentionAreaFields = {
+  name: z.string().trim().min(3, "El nombre debe tener al menos 3 caracteres"),
+  isAcceptingTickets: z.boolean(),
+  ...businessHoursFields,
+};
+
+export const createAttentionAreaSchema = z.object({
+  ...attentionAreaFields,
+  slug: z.enum(ATTENTION_AREA_SLUGS, { error: `El código debe ser uno de estos: ${ATTENTION_AREA_SLUGS.join(", ")}` }),
+}).refine(hasValidHours, invalidHours);
+
+// El código no se edita: identifica el formulario del área y forma parte de los códigos de ticket.
+export const updateAttentionAreaSchema = z.object({
+  id: z.number().int().positive(),
+  ...attentionAreaFields,
+}).refine(hasValidHours, invalidHours);
 
 // ─── Ajustes generales y usuarios (administración) ───
 
@@ -190,13 +210,13 @@ export const toggleUserActiveSchema = z.object({ userId: userIdSchema, isActive:
 // ─── Provider schemas (admin/agent config) ───
 
 export const createProviderSchema = z.object({
-  name: z.string().min(3, "El nombre debe tener al menos 3 caracteres"),
+  name: z.string().trim().min(3, "El nombre debe tener al menos 3 caracteres"),
   attentionAreaId: z.coerce.number().min(1, "Selecciona un área de atención"),
 });
 
 export const updateProviderSchema = z.object({
   id: z.coerce.number().min(1),
-  name: z.string().min(3, "El nombre debe tener al menos 3 caracteres"),
+  name: z.string().trim().min(3, "El nombre debe tener al menos 3 caracteres"),
   isActive: z.boolean(),
 });
 

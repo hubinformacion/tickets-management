@@ -11,7 +11,9 @@ La aplicación está en [producción](https://requerimientos-hub.vercel.app), co
 - **Categorías y subcategorías:** administradores y agentes usan la misma pantalla (`src/components/catalog/`). Solo la administración elige área y cambia el orden.
 - **Archivos grandes:** el formulario de tickets y la lista de tickets de proveedores se dividieron en componentes más pequeños.
 - **Usuarios y ajustes generales:** validación con Zod. Un administrador no puede cambiar su propio rol, y la base de conocimiento solo admite enlaces `http` o `https`.
-- **Limpieza:** se retiraron un gráfico sin uso y los scripts de la puesta en marcha.
+- **Áreas de atención:** el código (TSI, DIF, FED) ya no se puede cambiar y solo se admiten esos tres.
+- **Validaciones:** horarios, áreas y proveedores comparten los esquemas de `src/lib/validation/schemas.ts`.
+- **Limpieza:** se retiraron un gráfico, funciones sin uso y los scripts de la puesta en marcha.
 
 Sin migraciones ni cambios de datos. La entrega anterior está en [Revisión general](historial/dev/2026-12-31-revision-general.md).
 

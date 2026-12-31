@@ -18,7 +18,7 @@ export async function createProviderAction(formData: FormData) {
   const result = createProviderSchema.safeParse(rawData);
 
   if (!result.success) {
-    return { error: "Datos inválidos" };
+    return { error: result.error.issues[0]?.message ?? "Datos inválidos" };
   }
 
   try {
@@ -43,7 +43,7 @@ export async function updateProviderAction(formData: FormData) {
   const result = updateProviderSchema.safeParse(rawData);
 
   if (!result.success) {
-    return { error: "Datos inválidos" };
+    return { error: result.error.issues[0]?.message ?? "Datos inválidos" };
   }
 
   try {

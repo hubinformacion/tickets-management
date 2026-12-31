@@ -13,8 +13,6 @@ export interface ResolutionCycle {
 
 interface AreaResolutionStats {
   areaName: string;
-  totalHours: number;
-  measuredCycles: number;
   totalResolved: number;
   withinSLA: number;
 }
@@ -33,10 +31,8 @@ export function summarizeResolutionCycles(cycles: readonly ResolutionCycle[]) {
     // Comparar sin redondear: unos segundos por encima del límite no cumplen el SLA.
     const hours = calculateBusinessHours(start, end, cycle.businessStart, cycle.businessEnd, cycle.businessDays, false);
     const stats = areas.get(cycle.areaId) ?? {
-      areaName: cycle.areaName, totalHours: 0, measuredCycles: 0, totalResolved: 0, withinSLA: 0,
+      areaName: cycle.areaName, totalResolved: 0, withinSLA: 0,
     };
-    stats.totalHours += hours;
-    stats.measuredCycles++;
     if (cycle.slaHours !== null && Number.isFinite(cycle.slaHours) && cycle.slaHours > 0) {
       stats.totalResolved++;
       if (hours <= cycle.slaHours) stats.withinSLA++;

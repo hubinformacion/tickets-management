@@ -3,28 +3,9 @@
 import { db } from "@/db";
 import { attentionAreas } from "@/db/schema";
 import { requireAgent } from "@/lib/auth/helpers";
+import { businessHoursSchema } from "@/lib/validation/schemas";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
-
-const timeStringSchema = z.string().regex(
-  /^([01]\d|2[0-3]):([0-5]\d)$/,
-  "Formato de hora inválido (HH:MM)"
-);
-
-const businessDaysSchema = z.string().regex(
-  /^[0-6](,[0-6])*$/,
-  "Formato de días inválido"
-);
-
-const businessHoursSchema = z.object({
-  businessStartTime: timeStringSchema,
-  businessEndTime: timeStringSchema,
-  businessDays: businessDaysSchema.default("1,2,3,4,5"),
-}).refine(
-  (data) => data.businessStartTime < data.businessEndTime,
-  { message: "La hora de inicio debe ser anterior a la hora de fin", path: ["businessEndTime"] }
-);
 
 export async function updateBusinessHoursAction(formData: FormData) {
   const session = await requireAgent();
@@ -36,7 +17,7 @@ export async function updateBusinessHoursAction(formData: FormData) {
   const rawData = {
     businessStartTime: formData.get("businessStartTime"),
     businessEndTime: formData.get("businessEndTime"),
-    businessDays: formData.get("businessDays") || "1,2,3,4,5",
+    businessDays: formData.get("businessDays") || undefined,
   };
 
   const result = businessHoursSchema.safeParse(rawData);

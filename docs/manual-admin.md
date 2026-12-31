@@ -116,8 +116,9 @@ Gestión de subcategorías dentro de cada categoría:
 
 Configuración de las áreas de atención del sistema:
 
-- **Tabla:** Nombre del área, slug (identificador corto, ej: TSI, DIF, FED) y estado.
-- **Crear/editar área:** Nombre, slug y opción de "Aceptar tickets" (si el área está activa para recibir tickets).
+- **Tabla:** Nombre del área, código (TSI, DIF o FED) y estado.
+- **Editar área:** Nombre y opción de "Aceptar tickets" (si el área está activa para recibir tickets). El código no se puede cambiar.
+- **Crear área:** Solo aparece si falta alguna de las tres áreas (TSI, DIF, FED).
 - Las áreas no se eliminan, solo se desactivan.
 
 ### Pestaña: Prioridades

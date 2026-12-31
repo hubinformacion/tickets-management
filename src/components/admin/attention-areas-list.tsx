@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ATTENTION_AREA_SLUGS } from "@/lib/constants/attention-areas";
 import { Loader2, Pencil, Plus } from "lucide-react";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -28,22 +29,26 @@ interface AttentionAreasListProps {
 export function AttentionAreasList({ areas }: AttentionAreasListProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingArea, setEditingArea] = useState<AttentionArea | null>(null);
+  // Las áreas son fijas: solo se puede crear una cuyo código aún no exista.
+  const canCreate = ATTENTION_AREA_SLUGS.some(slug => !areas.some(area => area.slug === slug));
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
-        <Button onClick={() => { setEditingArea(null); setIsDialogOpen(true); }}>
-          <Plus className="mr-2 h-4 w-4" />
-          Nueva área
-        </Button>
-      </div>
+      {canCreate ? (
+        <div className="flex justify-end">
+          <Button onClick={() => { setEditingArea(null); setIsDialogOpen(true); }}>
+            <Plus className="mr-2 h-4 w-4" />
+            Nueva área
+          </Button>
+        </div>
+      ) : null}
 
       <div className="rounded-md border bg-card shadow-sm">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Nombre</TableHead>
-              <TableHead>Slug</TableHead>
+              <TableHead>Código</TableHead>
               <TableHead>Estado</TableHead>
               <TableHead className="text-right">Acciones</TableHead>
             </TableRow>
@@ -110,7 +115,7 @@ function AreaDialog({
     startTransition(async () => {
       const formDataClone = new FormData();
       formDataClone.append("name", formData.get("name") as string);
-      formDataClone.append("slug", formData.get("slug") as string);
+      if (!area) formDataClone.append("slug", formData.get("slug") as string);
       formDataClone.append("isAcceptingTickets", formData.get("isAcceptingTickets") === "on" ? "true" : "false");
       // Preservar los horarios existentes al editar, usar defaults al crear
       formDataClone.append("businessStartTime", area?.businessStartTime ?? "08:30");
@@ -151,14 +156,21 @@ function AreaDialog({
             />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="slug">Slug</Label>
+            <Label htmlFor="slug">Código</Label>
             <Input
               id="slug"
               name="slug"
               defaultValue={area?.slug}
               required
+              disabled={area !== null}
+              aria-describedby="slug-help"
               placeholder="Ej: TSI"
             />
+            <p id="slug-help" className="text-xs text-muted-foreground">
+              {area
+                ? "El código no se puede cambiar: forma parte de los tickets del área."
+                : `Códigos admitidos: ${ATTENTION_AREA_SLUGS.join(", ")}.`}
+            </p>
           </div>
           <div className="flex items-center space-x-2">
             <Switch

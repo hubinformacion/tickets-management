@@ -3,15 +3,9 @@
 import { db } from "@/db";
 import { providers } from "@/db/schema";
 import { requireAgent, getSession } from "@/lib/auth/helpers";
+import { createProviderSchema, updateProviderSchema } from "@/lib/validation/schemas";
 import { eq, and } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
-
-const agentUpdateProviderSchema = z.object({
-  id: z.coerce.number().min(1),
-  name: z.string().min(3, "El nombre debe tener al menos 3 caracteres"),
-  isActive: z.boolean(),
-});
 
 export async function createAgentProviderAction(formData: FormData) {
   await requireAgent();
@@ -20,16 +14,17 @@ export async function createAgentProviderAction(formData: FormData) {
     return { error: "No tienes un área asignada" };
   }
 
-  const name = formData.get("name") as string;
-  if (!name || name.length < 3) {
-    return { error: "El nombre debe tener al menos 3 caracteres" };
+  // El área sale de la sesión, nunca del formulario.
+  const result = createProviderSchema.safeParse({
+    name: formData.get("name"),
+    attentionAreaId: session.user.attentionAreaId,
+  });
+  if (!result.success) {
+    return { error: result.error.issues[0]?.message ?? "Datos inválidos" };
   }
 
   try {
-    await db.insert(providers).values({
-      name,
-      attentionAreaId: session.user.attentionAreaId,
-    });
+    await db.insert(providers).values(result.data);
     revalidatePath("/dashboard/configuracion");
     return { success: true };
   } catch (error) {
@@ -51,9 +46,9 @@ export async function updateAgentProviderAction(formData: FormData) {
     isActive: formData.get("isActive") === "true",
   };
 
-  const result = agentUpdateProviderSchema.safeParse(rawData);
+  const result = updateProviderSchema.safeParse(rawData);
   if (!result.success) {
-    return { error: "Datos inválidos" };
+    return { error: result.error.issues[0]?.message ?? "Datos inválidos" };
   }
 
   // Verify provider belongs to agent's area
