@@ -33,7 +33,7 @@ Desde aquí puedes:
 
 ### Asignar un ticket
 
-Cuando un ticket está en estado **"Abierto"** y no tiene agente asignado, puedes tomarlo haciendo clic en el botón de asignación desde el detalle del ticket. Al asignarte, el estado cambia automáticamente a **"En progreso"**.
+Cuando un ticket está en estado **"Abierto"** o **"En progreso"** y no tiene agente asignado, puedes tomarlo haciendo clic en el botón de asignación desde el detalle del ticket. Al asignarte, el ticket queda **"En progreso"**. Si te desasignas, vuelve a **"Abierto"** para que otro agente pueda tomarlo.
 
 ### Cambiar estado
 

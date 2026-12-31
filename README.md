@@ -1,8 +1,8 @@
 # 🎫 Sistema de Gestión de Tickets
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.4.3-black.svg)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19.2.7-blue.svg)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue.svg)](https://www.typescriptlang.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16.5.3-black.svg)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19.3.1-blue.svg)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.0-blue.svg)](https://www.typescriptlang.org/)
 [![Drizzle ORM](https://img.shields.io/badge/Drizzle_ORM-0.45-green.svg)](https://orm.drizzle.team/)
 [![License](https://img.shields.io/badge/license-Proprietary-red.svg)](LICENSE)
 
@@ -27,7 +27,7 @@ Diseñada con un estándar editorial moderno, flujos *classification-first*, sop
 - ⭐ **Encuestas de Satisfacción (CSAT)**: Calificación de 1 a 5 estrellas en tiempo de respuesta, comunicación, solución y calidad general.
 - 📧 **Notificaciones Asíncronas (Gmail API)**: Despacho no bloqueante mediante `Next.js after()` con threading RFC (`In-Reply-To`, `References`) y 7 plantillas transaccionales.
 - 📎 **Almacenamiento en Google Drive**: Carga en streaming de archivos adjuntos directamente a carpetas institucionales con enlaces sujetos a los permisos efectivos de la carpeta.
-- 🛡️ **Seguridad y Control de Borde**: Proxy moderno (`src/proxy.ts`) para protección de rutas y *Rate Limiting* en memoria contra abusos (10 a 30 req/min).
+- 🛡️ **Seguridad y Control de Borde**: Proxy moderno (`src/proxy.ts`) para protección de rutas y *Rate Limiting* compartido en PostgreSQL contra abusos (10 a 30 req/min).
 - 🎨 **UI de Alto Rendimiento**: Tailwind CSS v4, componentes accesibles shadcn/ui + Radix UI, editor TipTap, modo claro/oscuro y *skeletons* nativos split-screen.
 
 ---
@@ -48,14 +48,14 @@ Los diagramas documentan la arquitectura y los flujos de interacción del sistem
 
 | Capa | Tecnologías |
 |---|---|
-| **Framework Fullstack** | Next.js 16.4.3 (App Router + Turbopack) |
-| **Librería UI & Core** | React 19.2.7 + TypeScript 5.9 (Strict Mode) |
+| **Framework Fullstack** | Next.js 16.5.3 (App Router + Turbopack) |
+| **Librería UI & Core** | React 19.3.1 + TypeScript 6.0 (Strict Mode) |
 | **Base de Datos** | PostgreSQL (Neon Serverless) |
 | **ORM & Tipado** | Drizzle ORM 0.45 + Drizzle Kit |
 | **Autenticación** | Better Auth 1.7 + Google OAuth 2.0 |
 | **Estilos & Componentes** | Tailwind CSS v4 + shadcn/ui + Radix UI + Lucide Icons |
 | **Formularios & Validación** | React Hook Form 7 + Zod 4 |
-| **Editor Enriquecido** | TipTap 3.32 StarterKit |
+| **Editor Enriquecido** | TipTap 3.35 StarterKit |
 | **Servicios Externos** | Google APIs (Gmail API v1 & Google Drive API v3) |
 | **Gestor de Paquetes** | pnpm |
 
@@ -65,7 +65,7 @@ Los diagramas documentan la arquitectura y los flujos de interacción del sistem
 
 ### Requisitos Previos
 - Node.js 24 (entorno de mantenimiento verificado)
-- pnpm 11 (entorno de mantenimiento verificado)
+- pnpm 12 (entorno de mantenimiento verificado)
 - Base de datos PostgreSQL (local o Neon)
 - Credenciales en Google Cloud Console (OAuth 2.0 y Gmail API activada)
 

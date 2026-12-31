@@ -219,6 +219,7 @@ if (!result.success) {
 - Usar variables de entorno para configuración sensible
 - Validar SIEMPRE inputs del usuario con Zod
 - Usar helpers de autenticación en TODAS las server actions
+- `ALLOWED_EMAIL_DOMAINS` limita los dominios de cuentas nuevas; vacío no restringe el registro
 - Usar consultas parametrizadas con Drizzle; no interpolar entradas del usuario en SQL
 
 ## 📦 Dependencias Importantes
@@ -278,6 +279,9 @@ if (!result.success) {
 - **URLs:** `/dashboard/tickets/{ticketCode}` (no ID numérico) — ej: `/dashboard/tickets/TSI-2026-0001`
 - **Email subjects:** `Ticket #2026-0001 | Título` (sin slug de área, helper `getDisplayCode()`)
 
+### Asignación
+- Desasignar devuelve el ticket a `open` y registra el historial en la misma transacción. Se puede asignar un ticket `open` o `in_progress` sin responsable.
+
 ### Áreas de Atención
 - Solo 3 áreas fijas (TSI, Difusión, Fondo Editorial), no crecerán
 - **Campos de Difusión:** Columnas nullable en tabla `tickets` (no JSON): `activityStartDate`, `desiredDiffusionDate`, `targetAudience`
@@ -309,6 +313,8 @@ if (!result.success) {
 
 ### Email
 - 7 funciones de email: ticketCreated, userComment, validationRequest, ticketAssigned, ticketResolved, ticketRejected, derivation
+- Destinatarios con `getNotificationRecipients()` (`src/lib/email/recipients.ts`): solo cuentas activas
+- El HTML de TipTap se inserta en plantillas con `sanitizeRichText()`; el texto simple, con `escapeHtml()`
 - Interfaz `TicketContext` unificada con threading (`inReplyTo`/`references`)
 - Gmail API (googleapis) con `after()` para no bloquear respuestas
 

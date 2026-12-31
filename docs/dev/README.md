@@ -1,5 +1,7 @@
 # Estado de la estabilización
 
+> **Estado actual (31 de diciembre de 2026):** ver [Revisión general, correcciones y dependencias](2026-12-31-revision-general.md). Lo que sigue es el registro histórico de los bloques anteriores.
+
 ## Integrado y desplegado
 
 La última verificación de producción registrada al preparar esta entrega corresponde a `6455c6b`, integrado en `main` y publicado en [producción](https://requerimientos-hub.vercel.app). Incluye los bloques de dependencias, permisos, integridad de tickets/proveedores, protección de scripts, sesión, fechas, catálogos, validación de adjuntos, integridad de encuestas, recordatorios recuperables de 48 horas, coordinación de adjuntos pendientes y registro de cargas con reintentos.

@@ -274,6 +274,7 @@ El archivo `.env.local` contiene las siguientes variables (nunca se commitea):
 |---|---|
 | `DATABASE_URL` | URL de conexión a PostgreSQL (Neon) |
 | `BETTER_AUTH_SECRET` | Secreto para Better Auth |
+| `ALLOWED_EMAIL_DOMAINS` | Dominios admitidos para cuentas nuevas, separados por comas; vacío no restringe |
 | `GOOGLE_CLIENT_ID` | OAuth Client ID de Google |
 | `GOOGLE_CLIENT_SECRET` | OAuth Client Secret |
 | `GMAIL_*` | Credenciales para Gmail API |
