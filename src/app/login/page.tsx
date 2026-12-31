@@ -8,7 +8,11 @@ export const metadata: Metadata = {
   title: "Iniciar sesión",
 };
 
-export default async function LoginPage() {
+interface LoginPageProps {
+  searchParams: Promise<{ error?: string | string[] }>;
+}
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -17,5 +21,12 @@ export default async function LoginPage() {
     redirect("/dashboard");
   }
 
-  return <LoginForm accountInactive={Boolean(session?.user)} />;
+  const { error } = await searchParams;
+
+  return (
+    <LoginForm
+      accountInactive={Boolean(session?.user)}
+      domainNotAllowed={error === "email_domain_not_allowed"}
+    />
+  );
 }

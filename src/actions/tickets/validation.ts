@@ -1,13 +1,14 @@
 "use server";
 
 import { db } from "@/db";
-import { tickets, users } from "@/db/schema";
+import { tickets } from "@/db/schema";
 import { requireAuth, requireAgent } from "@/lib/auth/helpers";
-import { eq, inArray, and } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { TICKET_STATUS } from "@/lib/constants/tickets";
 import { sendValidationRequestEmail, sendTicketResolvedEmail, sendTicketRejectedEmail } from "@/lib/email/send-emails";
+import { getNotificationRecipients } from "@/lib/email/recipients";
 import { transitionTicket } from "@/lib/utils/ticket-transition";
 import { canManageTicket } from "@/lib/auth/ticket-permissions";
 import { ticketIdSchema, ticketMessageSchema } from "@/lib/validation/schemas";
@@ -51,22 +52,7 @@ export async function approveTicketValidation(ticketId: number) {
       const ticketData = ticket;
       after(async () => {
         try {
-          // Get agents and watchers in parallel
-          const [agentData, watcherData] = await Promise.all([
-            db.select({ email: users.email })
-              .from(users)
-              .where(and(
-                eq(users.role, 'agent'),
-                eq(users.attentionAreaId, ticketData.attentionAreaId!)
-              )),
-            ticketData.watchers && ticketData.watchers.length > 0
-              ? db.select({ email: users.email })
-                .from(users)
-                .where(inArray(users.id, ticketData.watchers))
-              : Promise.resolve([] as { email: string }[]),
-          ]);
-
-          const watcherEmails = watcherData.map(w => w.email);
+          const { agentEmails, watcherEmails } = await getNotificationRecipients(ticketData.attentionAreaId!, ticketData.watchers);
 
           await sendTicketResolvedEmail({
             ticketCode: ticketData.ticketCode,
@@ -76,8 +62,8 @@ export async function approveTicketValidation(ticketId: number) {
             ticketId: ticketData.id,
             creatorEmail: ticketData.createdBy.email,
             creatorName: ticketData.createdBy.name,
-            agentEmails: agentData.map(a => a.email),
-            watcherEmails: watcherEmails,
+            agentEmails,
+            watcherEmails,
             attentionAreaName: ticketData.attentionArea?.name || 'Hub de Información',
             emailThreadId: ticketData.emailThreadId,
             initialMessageId: ticketData.initialMessageId,
@@ -89,7 +75,7 @@ export async function approveTicketValidation(ticketId: number) {
     }
 
     revalidatePath(`/dashboard/tickets/${ticket.ticketCode}`);
-    revalidatePath("/dashboard/tickets");
+    revalidatePath("/dashboard/mis-tickets");
     return { success: true };
   } catch (error) {
     console.error("Error approving validation:", error);
@@ -140,22 +126,7 @@ export async function rejectTicketValidation(ticketId: number, rejectionMessage:
       const ticketData = ticket;
       after(async () => {
         try {
-          // Get agents and watchers in parallel
-          const [agentData, watcherData] = await Promise.all([
-            db.select({ email: users.email })
-              .from(users)
-              .where(and(
-                eq(users.role, 'agent'),
-                eq(users.attentionAreaId, ticketData.attentionAreaId!)
-              )),
-            ticketData.watchers && ticketData.watchers.length > 0
-              ? db.select({ email: users.email })
-                .from(users)
-                .where(inArray(users.id, ticketData.watchers))
-              : Promise.resolve([] as { email: string }[]),
-          ]);
-
-          const watcherEmails = watcherData.map(w => w.email);
+          const { agentEmails, watcherEmails } = await getNotificationRecipients(ticketData.attentionAreaId!, ticketData.watchers);
 
           await sendTicketRejectedEmail({
             ticketCode: ticketData.ticketCode,
@@ -165,8 +136,8 @@ export async function rejectTicketValidation(ticketId: number, rejectionMessage:
             ticketId: ticketData.id,
             creatorEmail: ticketData.createdBy.email,
             creatorName: ticketData.createdBy.name,
-            agentEmails: agentData.map(a => a.email),
-            watcherEmails: watcherEmails,
+            agentEmails,
+            watcherEmails,
             attentionAreaName: ticketData.attentionArea?.name || 'Hub de Información',
             emailThreadId: ticketData.emailThreadId,
             initialMessageId: ticketData.initialMessageId,
@@ -179,7 +150,7 @@ export async function rejectTicketValidation(ticketId: number, rejectionMessage:
     }
 
     revalidatePath(`/dashboard/tickets/${ticket.ticketCode}`);
-    revalidatePath("/dashboard/tickets");
+    revalidatePath("/dashboard/mis-tickets");
     return { success: true };
   } catch (error) {
     console.error("Error rejecting validation:", error);
@@ -232,22 +203,7 @@ export async function requestValidation(ticketId: number, message?: string) {
       const ticketData = ticket;
       after(async () => {
         try {
-          // Get agents and watchers in parallel
-          const [agentData, watcherData] = await Promise.all([
-            db.select({ email: users.email })
-              .from(users)
-              .where(and(
-                eq(users.role, 'agent'),
-                eq(users.attentionAreaId, ticketData.attentionAreaId!)
-              )),
-            ticketData.watchers && ticketData.watchers.length > 0
-              ? db.select({ email: users.email })
-                .from(users)
-                .where(inArray(users.id, ticketData.watchers))
-              : Promise.resolve([] as { email: string }[]),
-          ]);
-
-          const watcherEmails = watcherData.map(w => w.email);
+          const { agentEmails, watcherEmails } = await getNotificationRecipients(ticketData.attentionAreaId!, ticketData.watchers);
 
           await sendValidationRequestEmail({
             ticketCode: ticketData.ticketCode,
@@ -257,8 +213,8 @@ export async function requestValidation(ticketId: number, message?: string) {
             ticketId: ticketData.id,
             creatorEmail: ticketData.createdBy.email,
             creatorName: ticketData.createdBy.name,
-            agentEmails: agentData.map(a => a.email),
-            watcherEmails: watcherEmails,
+            agentEmails,
+            watcherEmails,
             attentionAreaName: ticketData.attentionArea?.name || 'Hub de Información',
             emailThreadId: ticketData.emailThreadId,
             initialMessageId: ticketData.initialMessageId,

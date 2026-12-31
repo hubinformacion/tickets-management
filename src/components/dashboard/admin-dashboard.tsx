@@ -24,6 +24,7 @@ import {
 import { Breadcrumb } from "@/components/shared/breadcrumb";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils/cn";
+import { formatDateShort } from "@/lib/utils/format";
 
 function avgDays(val: number): string {
   return val > 0 ? val.toFixed(1) : "—";
@@ -276,7 +277,7 @@ export async function AdminDashboard() {
                     </p>
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    {new Date(user.createdAt).toLocaleDateString()}
+                    {formatDateShort(user.createdAt)}
                   </div>
                 </div>
               ))}

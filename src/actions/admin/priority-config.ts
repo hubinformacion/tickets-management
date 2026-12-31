@@ -38,7 +38,7 @@ export async function updatePriorityConfigAction(formData: FormData) {
       })
       .where(eq(priorityConfig.id, result.data.id));
 
-    revalidatePath("/dashboard/admin/sistema");
+    revalidatePath("/dashboard/sistema");
     revalidatePath("/dashboard/tickets/nuevo");
     return { success: true };
   } catch (error) {

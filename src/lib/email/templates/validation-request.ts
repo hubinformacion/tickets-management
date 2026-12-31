@@ -1,5 +1,6 @@
 import { getBaseTemplate } from './base-template';
 import { escapeHtml } from '../escape-html';
+import { sanitizeRichText } from '../sanitize-rich-text';
 
 export interface ValidationRequestTemplateParams {
   userName: string;
@@ -12,7 +13,7 @@ export interface ValidationRequestTemplateParams {
 export function getValidationRequestTemplate(params: ValidationRequestTemplateParams): string {
   const userName = escapeHtml(params.userName);
   const ticketCode = escapeHtml(params.ticketCode);
-  const message = params.message;
+  const message = params.message ? sanitizeRichText(params.message) : undefined;
 
   const content = `
         <h2 style="color: #333; font-size: 20px; margin-top: 0; text-align: center;">Validación de ticket requerida</h2>

@@ -19,8 +19,7 @@ export async function updateAppSetting(key: string, value: string) {
             });
 
         revalidatePath("/dashboard/tickets/nuevo");
-        revalidatePath("/dashboard/admin/configuracion");
-        revalidatePath("/dashboard/admin/config");
+        revalidatePath("/dashboard/sistema");
         revalidatePath("/dashboard", "layout");
         return { success: true };
     } catch (error) {

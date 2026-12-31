@@ -1,5 +1,6 @@
 import { getBaseTemplate } from './base-template';
 import { escapeHtml } from '../escape-html';
+import { sanitizeRichText } from '../sanitize-rich-text';
 
 export interface TicketCreatedTemplateParams {
   userName: string;
@@ -20,7 +21,7 @@ export function getTicketCreatedTemplate(params: TicketCreatedTemplateParams): s
   const category = escapeHtml(params.category);
   const subcategory = escapeHtml(params.subcategory);
   const title = escapeHtml(params.title);
-  const description = params.description;
+  const description = sanitizeRichText(params.description);
   const priority = escapeHtml(params.priority);
   const createdAt = escapeHtml(params.createdAt);
 

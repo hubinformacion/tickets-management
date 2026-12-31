@@ -33,7 +33,7 @@ export async function userCancelTicketAction(ticketId: number) {
     if (!updated) return { error: "El ticket cambió. Actualiza la página e intenta de nuevo" };
 
     revalidatePath(`/dashboard/tickets/${ticket.ticketCode}`);
-    revalidatePath("/dashboard/tickets");
+    revalidatePath("/dashboard/mis-tickets");
     return { success: true };
   } catch (error) {
     console.error("Error canceling ticket:", error);

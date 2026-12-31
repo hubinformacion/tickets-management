@@ -6,6 +6,7 @@ import ExcelJS from "exceljs";
 import { db } from "@/db";
 import { providerTickets, providerSatisfactionSurveys } from "@/db/schema";
 import { getSession } from "@/lib/auth/helpers";
+import { PERU_TIMEZONE } from "@/lib/utils/date";
 
 function daysBetween(from: string | null, to: string | null): number | null {
   if (!from || !to) return null;
@@ -147,7 +148,7 @@ export async function GET(request: Request) {
                     status: t.status === "cerrado" ? "Cerrado" : "En proceso",
                     priority: t.priority ?? "—",
                     requestedBy: t.requestedBy?.name ?? "—",
-                    createdAt: t.createdAt ? new Date(t.createdAt).toLocaleString("es-ES") : "—",
+                    createdAt: t.createdAt ? new Date(t.createdAt).toLocaleString("es-ES", { timeZone: PERU_TIMEZONE }) : "—",
                     requestDate: t.requestDate ?? "—",
                     completionDate: t.completionDate ?? "—",
                     daysOpen: days !== null ? days : "—",
@@ -168,7 +169,7 @@ export async function GET(request: Request) {
                       : "—",
                     evaluatedBy: survey?.submittedBy?.name ?? "—",
                     evalDate: survey?.createdAt
-                      ? new Date(survey.createdAt).toLocaleDateString("es-ES")
+                      ? new Date(survey.createdAt).toLocaleDateString("es-ES", { timeZone: PERU_TIMEZONE })
                       : "—",
                   }).commit();
                 }

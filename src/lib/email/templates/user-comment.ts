@@ -1,5 +1,6 @@
 import { getBaseTemplate } from './base-template';
 import { escapeHtml } from '../escape-html';
+import { sanitizeRichText } from '../sanitize-rich-text';
 
 export interface UserCommentTemplateParams {
   ticketCode: string;
@@ -14,8 +15,8 @@ export function getUserCommentTemplate(params: UserCommentTemplateParams): strin
   const ticketCode = escapeHtml(params.ticketCode);
   const userName = escapeHtml(params.userName);
   const userEmail = escapeHtml(params.userEmail);
-  // comment es HTML de TipTap (rich text), no se escapa
-  const comment = params.comment;
+  // comment es HTML de TipTap: conserva el formato permitido y descarta el resto
+  const comment = sanitizeRichText(params.comment);
 
   const content = `
         <h2 style="color: #333; font-size: 20px; margin-top: 0; text-align: center;">Nuevo comentario en ticket #${ticketCode}</h2>

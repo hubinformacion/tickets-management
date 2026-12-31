@@ -1,14 +1,15 @@
 "use server";
 
 import { db } from "@/db";
-import { tickets, users } from "@/db/schema";
+import { tickets } from "@/db/schema";
 import { requireAgent, requireAdmin } from "@/lib/auth/helpers";
-import { eq, inArray, and, isNull } from "drizzle-orm";
+import { eq, and, isNull } from "drizzle-orm";
 import { purgeTicketCompletely, TicketPurgeError } from "@/lib/tickets/purge-ticket";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { TICKET_STATUS, VALID_STATUS_TRANSITIONS, STATUS_LABELS } from "@/lib/constants/tickets";
 import { sendTicketAssignedEmail } from "@/lib/email/send-emails";
+import { getNotificationRecipients } from "@/lib/email/recipients";
 import { recordStatusChange } from "@/lib/utils/status-history";
 import type { TicketStatus } from "@/types";
 import { canManageTicket } from "@/lib/auth/ticket-permissions";
@@ -37,8 +38,10 @@ export async function assignTicketToSelf(ticketId: number) {
     if (!ticket || !canManageTicket(session.user, ticket)) {
       return { error: "Ticket no encontrado o sin acceso" };
     }
-    if (ticket.status !== TICKET_STATUS.OPEN || ticket.assignedToId) {
-      return { error: "Solo se pueden asignar tickets abiertos sin responsable" };
+    const previousStatus = ticket.status as TicketStatus;
+    // Un ticket en progreso puede quedar sin responsable por un cambio manual de estado.
+    if ((previousStatus !== TICKET_STATUS.OPEN && previousStatus !== TICKET_STATUS.IN_PROGRESS) || ticket.assignedToId) {
+      return { error: "Solo se pueden asignar tickets abiertos o en progreso sin responsable" };
     }
     const assigned = await db.transaction(async tx => {
       const rows = await tx.update(tickets).set({
@@ -46,11 +49,13 @@ export async function assignTicketToSelf(ticketId: number) {
         assignedAt: new Date(), updatedAt: new Date(),
         closedAt: null, closedBy: null, closedByUserId: null, validationRequestedAt: null,
       }).where(and(
-        eq(tickets.id, ticketId), eq(tickets.status, TICKET_STATUS.OPEN), isNull(tickets.assignedToId),
+        eq(tickets.id, ticketId), eq(tickets.status, previousStatus), isNull(tickets.assignedToId),
         ticket.attentionAreaId === null ? isNull(tickets.attentionAreaId) : eq(tickets.attentionAreaId, ticket.attentionAreaId),
       )).returning({ id: tickets.id });
       if (rows.length === 0) return false;
-      await recordStatusChange(ticketId, TICKET_STATUS.OPEN, TICKET_STATUS.IN_PROGRESS, session.user.id, undefined, tx);
+      if (previousStatus !== TICKET_STATUS.IN_PROGRESS) {
+        await recordStatusChange(ticketId, previousStatus, TICKET_STATUS.IN_PROGRESS, session.user.id, undefined, tx);
+      }
       return true;
     });
     if (!assigned) return { error: "El ticket cambió. Actualiza la página e intenta de nuevo" };
@@ -61,22 +66,7 @@ export async function assignTicketToSelf(ticketId: number) {
       const agentName = session.user.name;
       after(async () => {
         try {
-          // Get agents and watchers in parallel
-          const [agentData, watcherData] = await Promise.all([
-            db.select({ email: users.email })
-              .from(users)
-              .where(and(
-                eq(users.role, 'agent'),
-                eq(users.attentionAreaId, ticketData.attentionAreaId!)
-              )),
-            ticketData.watchers && ticketData.watchers.length > 0
-              ? db.select({ email: users.email })
-                .from(users)
-                .where(inArray(users.id, ticketData.watchers))
-              : Promise.resolve([] as { email: string }[]),
-          ]);
-
-          const watcherEmails = watcherData.map(w => w.email);
+          const { agentEmails, watcherEmails } = await getNotificationRecipients(ticketData.attentionAreaId!, ticketData.watchers);
 
           await sendTicketAssignedEmail({
             ticketCode: ticketData.ticketCode,
@@ -87,8 +77,8 @@ export async function assignTicketToSelf(ticketId: number) {
             agentName,
             creatorEmail: ticketData.createdBy.email,
             creatorName: ticketData.createdBy.name,
-            agentEmails: agentData.map(a => a.email),
-            watcherEmails: watcherEmails,
+            agentEmails,
+            watcherEmails,
             attentionAreaName: ticketData.attentionArea?.name || 'Hub de Información',
             emailThreadId: ticketData.emailThreadId,
             initialMessageId: ticketData.initialMessageId,
@@ -123,19 +113,33 @@ export async function unassignTicket(ticketId: number) {
     if (!ticket || !canManageTicket(session.user, ticket)) {
       return { error: "Ticket no encontrado o sin acceso" };
     }
-    if (!ticket.assignedToId) return { error: "El ticket no tiene responsable asignado" };
+    const { assignedToId } = ticket;
+    if (!assignedToId) return { error: "El ticket no tiene responsable asignado" };
+    const previousStatus = ticket.status as TicketStatus;
+    if (previousStatus !== TICKET_STATUS.OPEN && previousStatus !== TICKET_STATUS.IN_PROGRESS) {
+      return { error: "Solo se pueden desasignar tickets abiertos o en progreso" };
+    }
 
-    const updated = await db.update(tickets)
-      .set({
-        assignedToId: null,
-        assignedAt: null,
-        updatedAt: new Date()
-      })
-      .where(and(
-        eq(tickets.id, ticketId), eq(tickets.assignedToId, ticket.assignedToId), eq(tickets.status, ticket.status),
-        ticket.attentionAreaId === null ? isNull(tickets.attentionAreaId) : eq(tickets.attentionAreaId, ticket.attentionAreaId),
-      )).returning({ id: tickets.id });
-    if (updated.length === 0) return { error: "El ticket cambió. Actualiza la página e intenta de nuevo" };
+    // Al quedar sin responsable vuelve a estar abierto; el estado y su historial se confirman juntos.
+    const unassigned = await db.transaction(async tx => {
+      const rows = await tx.update(tickets)
+        .set({
+          assignedToId: null,
+          assignedAt: null,
+          status: TICKET_STATUS.OPEN,
+          updatedAt: new Date(),
+        })
+        .where(and(
+          eq(tickets.id, ticketId), eq(tickets.assignedToId, assignedToId), eq(tickets.status, previousStatus),
+          ticket.attentionAreaId === null ? isNull(tickets.attentionAreaId) : eq(tickets.attentionAreaId, ticket.attentionAreaId),
+        )).returning({ id: tickets.id });
+      if (rows.length === 0) return false;
+      if (previousStatus !== TICKET_STATUS.OPEN) {
+        await recordStatusChange(ticketId, previousStatus, TICKET_STATUS.OPEN, session.user.id, undefined, tx);
+      }
+      return true;
+    });
+    if (!unassigned) return { error: "El ticket cambió. Actualiza la página e intenta de nuevo" };
 
     revalidatePath(`/dashboard/tickets/${ticket?.ticketCode ?? ticketId}`);
     revalidatePath("/dashboard/explorador");

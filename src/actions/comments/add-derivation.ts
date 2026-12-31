@@ -1,13 +1,14 @@
 "use server";
 
 import { db } from "@/db";
-import { comments, tickets, users, providerTickets } from "@/db/schema";
+import { comments, tickets, providerTickets } from "@/db/schema";
 import { requireAgent } from "@/lib/auth/helpers";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { eq, and, inArray } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 import { TICKET_STATUS } from "@/lib/constants/tickets";
 import { sendDerivationEmail } from "@/lib/email/send-emails";
+import { getNotificationRecipients } from "@/lib/email/recipients";
 import { createRateLimiter } from "@/lib/utils/rate-limit";
 import { formatCalendarDate } from "@/lib/utils/format";
 import type { DerivationMetadata } from "@/types";
@@ -94,20 +95,7 @@ export async function addDerivationAction(formData: FormData) {
 
       after(async () => {
         try {
-          // Obtener agentes y watchers en paralelo
-          const [agentData, watcherData] = await Promise.all([
-            db.select({ email: users.email })
-              .from(users)
-              .where(and(
-                eq(users.role, 'agent'),
-                eq(users.attentionAreaId, ticketData.attentionAreaId!)
-              )),
-            ticketData.watchers && ticketData.watchers.length > 0
-              ? db.select({ email: users.email })
-                .from(users)
-                .where(inArray(users.id, ticketData.watchers))
-              : Promise.resolve([] as { email: string }[]),
-          ]);
+          const { agentEmails, watcherEmails } = await getNotificationRecipients(ticketData.attentionAreaId!, ticketData.watchers);
 
           await sendDerivationEmail({
             ticketId: ticketData.id,
@@ -115,8 +103,8 @@ export async function addDerivationAction(formData: FormData) {
             title: ticketData.title,
             creatorEmail: ticketData.createdBy.email,
             creatorName: ticketData.createdBy.name,
-            agentEmails: agentData.map(a => a.email),
-            watcherEmails: watcherData.map(w => w.email),
+            agentEmails,
+            watcherEmails,
             attentionAreaName: ticketData.attentionArea?.name || 'Hub de Información',
             emailThreadId: ticketData.emailThreadId,
             initialMessageId: ticketData.initialMessageId,

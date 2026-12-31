@@ -75,7 +75,8 @@ export async function runLegacySurveyReminders(request: Request) {
             .where(
               and(
                 eq(users.role, 'agent'),
-                eq(users.attentionAreaId, ticket.attentionAreaId!)
+                eq(users.attentionAreaId, ticket.attentionAreaId!),
+                eq(users.isActive, true)
               )
             ),
           db.query.attentionAreas.findFirst({
@@ -119,7 +120,7 @@ export async function runLegacySurveyReminders(request: Request) {
       }
     }
 
-    console.log(`Sent ${sentCount} survey reminder(s) for ${candidates.length} candidate(s)`);
+    console.info("Recordatorios de encuesta enviados", { enviados: sentCount, candidatos: candidates.length });
 
     return NextResponse.json({
       success: true,

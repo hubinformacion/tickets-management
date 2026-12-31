@@ -35,9 +35,10 @@ const features = [
 
 interface LoginFormProps {
   accountInactive?: boolean;
+  domainNotAllowed?: boolean;
 }
 
-export function LoginForm({ accountInactive = false }: LoginFormProps) {
+export function LoginForm({ accountInactive = false, domainNotAllowed = false }: LoginFormProps) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -66,6 +67,7 @@ export function LoginForm({ accountInactive = false }: LoginFormProps) {
       const { data, error } = await authClient.signIn.social({
         provider: "google",
         callbackURL: "/dashboard",
+        errorCallbackURL: "/login",
       });
       if (error || !data?.redirect || !data.url) {
         toast.error("Error al iniciar sesión");
@@ -136,6 +138,10 @@ export function LoginForm({ accountInactive = false }: LoginFormProps) {
               {accountInactive ? (
                 <p role="alert" className="text-destructive text-sm">
                   Tu cuenta está desactivada. Contacta al administrador para recuperar el acceso.
+                </p>
+              ) : domainNotAllowed ? (
+                <p role="alert" className="text-destructive text-sm">
+                  Esa cuenta de Google no pertenece a un dominio autorizado. Ingresa con tu cuenta institucional.
                 </p>
               ) : (
                 <p className="text-muted-foreground text-sm">

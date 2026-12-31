@@ -3,6 +3,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
+import { isEmailDomainAllowed } from "@/lib/auth/allowed-domains";
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -24,6 +25,12 @@ export const auth = betterAuth({
     },
   },
   user: {
+    // Solo limita el registro: las cuentas existentes se gestionan con su estado activo.
+    validateUserInfo: ({ user, source }) => {
+      if (source.action === "create-user" && !isEmailDomainAllowed(user.email)) {
+        return { error: "email_domain_not_allowed" };
+      }
+    },
     additionalFields: {
       role: {
         type: "string",

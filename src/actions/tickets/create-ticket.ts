@@ -9,6 +9,8 @@ import { after } from "next/server";
 import { TICKET_STATUS } from "@/lib/constants/tickets";
 import { sendTicketCreatedEmail } from "@/lib/email/send-emails";
 import { eq, inArray, and } from "drizzle-orm";
+import { getNotificationRecipients } from "@/lib/email/recipients";
+import { PERU_TIMEZONE } from "@/lib/utils/date";
 import { createRateLimiter } from "@/lib/utils/rate-limit";
 import { getFedFieldConfig } from "@/lib/constants/fed-fields";
 import { UploadBatchConflictError } from "@/lib/uploads/upload-batches";
@@ -28,7 +30,8 @@ export async function createTicketAction(formData: FormData) {
     const resetDate = new Date(rateLimitResult.reset);
     const resetTime = resetDate.toLocaleTimeString('es-ES', {
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
+      timeZone: PERU_TIMEZONE,
     });
     return {
       error: `Has alcanzado el límite de creación de tickets. Por favor, espera hasta las ${resetTime} para crear más tickets.`
@@ -243,28 +246,16 @@ export async function createTicketAction(formData: FormData) {
     // Defer email notification after response is sent to user
     after(async () => {
       try {
-        // Get category, subcategory, watcher, and agent data in parallel
-        const [category, subcategory, watcherData, agentData] = await Promise.all([
+        // Obtener clasificación y destinatarios en paralelo
+        const [category, subcategory, recipients] = await Promise.all([
           db.query.ticketCategories.findFirst({
             where: eq(ticketCategories.id, categoryId),
           }),
           db.query.ticketSubcategories.findFirst({
             where: eq(ticketSubcategories.id, subcategoryId),
           }),
-          watcherList.length > 0
-            ? db.select({ email: users.email })
-              .from(users)
-              .where(inArray(users.id, watcherList))
-            : Promise.resolve([] as { email: string }[]),
-          db.select({ email: users.email })
-            .from(users)
-            .where(and(
-              eq(users.role, 'agent'),
-              eq(users.attentionAreaId, attentionAreaId)
-            )),
+          getNotificationRecipients(attentionAreaId, watcherList),
         ]);
-
-        const watcherEmails = watcherData.map(w => w.email);
 
         const emailResult = await sendTicketCreatedEmail({
           ticketCode,
@@ -277,8 +268,7 @@ export async function createTicketAction(formData: FormData) {
           ticketId,
           creatorEmail: session.user.email,
           creatorName: session.user.name,
-          agentEmails: agentData.map(a => a.email),
-          watcherEmails,
+          ...recipients,
           attentionAreaName: targetArea.name,
         });
 

@@ -79,6 +79,7 @@ export async function sendTicketCreatedEmail(params: SendTicketCreatedEmailParam
     description: params.description,
     priority: priorityLabel,
     createdAt: params.createdAt.toLocaleString('es-PE', {
+      timeZone: 'America/Lima',
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',

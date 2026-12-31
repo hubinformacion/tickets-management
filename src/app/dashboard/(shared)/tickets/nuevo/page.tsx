@@ -1,5 +1,6 @@
 import { db } from "@/db";
 import { users } from "@/db/schema";
+import { eq } from "drizzle-orm";
 import { requireAuth } from "@/lib/auth/helpers";
 import { getAppSetting } from "@/db/queries";
 import dynamic from "next/dynamic";
@@ -31,7 +32,7 @@ export default async function NuevoTicketPage() {
       name: users.name,
       email: users.email,
       image: users.image
-    }).from(users),
+    }).from(users).where(eq(users.isActive, true)),
     getAppSetting("allow_new_tickets"),
     getActiveCategories(),
     getActiveAttentionAreas(),

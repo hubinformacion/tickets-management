@@ -1,3 +1,5 @@
+import { escapeHtml } from '../escape-html';
+
 // Logo institucional de la Universidad Continental
 // Si necesitas cambiar el logo, solo modifica esta constante
 const LOGO_URL = 'https://ci6.googleusercontent.com/proxy/h9njXK3mllYy_7gMz4cP0NM0BxxxRAQ5ioBxUdJYtmRv1hU1TSKJAaP584AykBcLNRJYOWbMuHYUF-QuDxeR7mO6OnxqnzarGgxD7KrJ-yEq2NCsjb2bW9jfqhdh9YxzU5Wz5p5cfYz6qqDybm1KzlxFs0XQdBT7ILg=s0-d-e1-ft#https://gallery.mailchimp.com/656fbe8d69172395c3bfc518a/images/1aef640b-0bc8-4eea-84d5-74078777589a.png';
@@ -21,7 +23,7 @@ export function getBaseTemplate(content: string, attentionAreaName: string = 'Hu
                             <img src="${LOGO_URL}" alt="Universidad Continental" style="max-width: 180px; height: auto; display: block;">
                         </td>
                         <td align="right" valign="middle">
-                            <h1 style="margin: 0; font-size: 20px; color: #333; font-weight: normal;">${attentionAreaName}</h1>
+                            <h1 style="margin: 0; font-size: 20px; color: #333; font-weight: normal;">${escapeHtml(attentionAreaName)}</h1>
                         </td>
                     </tr>
                 </table>
